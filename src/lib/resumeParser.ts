@@ -1,6 +1,7 @@
 import "server-only";
 import { getGroq, GROQ_MODEL, GROQ_REASONING_PARAMS, GROQ_REASONING_TOKENS } from "@/utils/groq";
 import type { ExperienceItem, SkillItem } from "@/types/resume";
+import { ensurePromiseTry } from "@/lib/promiseTry";
 
 export type ParsedResume = {
   name: string;
@@ -22,20 +23,6 @@ export const DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordproc
 // The import route has a 30s budget: bound each step so a stall returns an error, not a gateway 504.
 const EXTRACT_TIMEOUT_MS = 10_000;
 const LLM_TIMEOUT_MS = 18_000;
-
-// unpdf bundles pdf.js 5, which calls Promise.try (Node 24+). Without it, pdf.js rejects inside its
-// worker setup and getDocumentProxy never settles, so the request hangs. Polyfill for older Node.
-function ensurePromiseTry(): void {
-  const P = Promise as PromiseConstructor & { try?: unknown };
-  if (typeof P.try === "function") return;
-  Object.defineProperty(Promise, "try", {
-    configurable: true,
-    writable: true,
-    value: function <T>(fn: (...args: unknown[]) => T | PromiseLike<T>, ...args: unknown[]): Promise<T> {
-      return new Promise<T>((resolve) => resolve(fn(...args)));
-    },
-  });
-}
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -111,7 +111,7 @@ import Confetti from "react-confetti";
 
 import ResumeTemplates from "../components/ResumeTemplates";
 import ScaledPreview from "@/components/ScaledPreview";
-import { NEW_TEMPLATES, TEMPLATE_COUNT, TEMPLATE_LIST, carbonFootprint, carbonScore, getTemplateMeta } from "@/components/templates/registry";
+import { TEMPLATE_COUNT, TEMPLATE_LIST, carbonFootprint, carbonScore, getTemplateMeta } from "@/components/templates/registry";
 import { SAMPLE_FRESHER } from "@/components/templates/sampleData";
 import BuyMeCoffee from "../components/BuyMeCoffee";
 import { AIRewriter } from "../components/AIRewriter";
@@ -127,6 +127,9 @@ import { ResumeProgress } from "@/components/ResumeProgress";
 import ResumeUploader from "@/components/ResumeUploader";
 import type { Resume } from "@/types/database";
 
+// The public download counter stays hidden until it reaches this many.
+const DOWNLOADS_SHOW_THRESHOLD = 100
+
 // Future-proof features list for the homepage tile (easy to extend)
 type Feature = { id: string; title: string; description: string; icon?: string }
 const FEATURES: Feature[] = [
@@ -135,7 +138,7 @@ const FEATURES: Feature[] = [
   {
     id: "templates",
     title: `${TEMPLATE_COUNT} Pro Templates`,
-    description: `Including ${NEW_TEMPLATES.slice(0, 4).map((t) => t.label.replace(/ \(.*\)$/, "")).join(", ")} and more. Switch any time with a live preview.`,
+    description: `Including ${TEMPLATE_LIST.slice(0, 4).map((t) => t.label.replace(/ \(.*\)$/, "")).join(", ")} and more. Switch any time with a live preview.`,
     icon: "🎨",
   },
   { id: "ats", title: "Free ATS Checker", description: "Score your resume against any job description. Runs in your browser — nothing is uploaded.", icon: "🎯" },
@@ -681,12 +684,17 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
               <span className={`font-semibold transition ${pulseViews ? "animate-pulse text-blue-600 dark:text-blue-300 scale-110" : ""}`}>{metrics.page_hits}</span>
               <span className="hidden sm:inline text-[11px] text-gray-500 dark:text-gray-400">views</span>
             </span>
-            <span className="h-4 w-px bg-gray-300/70 dark:bg-neutral-700/70" aria-hidden="true"></span>
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden>⬇️</span>
-              <span className={`font-semibold transition ${pulseDownloads ? "animate-pulse text-green-600 dark:text-green-300 scale-110" : ""}`}>{metrics.resume_downloads}</span>
-              <span className="hidden sm:inline text-[11px] text-gray-500 dark:text-gray-400">downloads</span>
-            </span>
+            {/* A tiny download count reads as "nobody uses this", so it appears once it passes the threshold. */}
+            {metrics.resume_downloads >= DOWNLOADS_SHOW_THRESHOLD && (
+              <>
+                <span className="h-4 w-px bg-gray-300/70 dark:bg-neutral-700/70" aria-hidden="true"></span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden>⬇️</span>
+                  <span className={`font-semibold transition ${pulseDownloads ? "animate-pulse text-green-600 dark:text-green-300 scale-110" : ""}`}>{metrics.resume_downloads}</span>
+                  <span className="hidden sm:inline text-[11px] text-gray-500 dark:text-gray-400">downloads</span>
+                </span>
+              </>
+            )}
           </div>
         </div>
         )}

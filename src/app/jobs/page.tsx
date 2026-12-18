@@ -35,10 +35,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: `Fresher Jobs ${when} — Latest Entry-Level, Govt & Private Jobs in India | SecureCV` },
     description,
-    keywords: [
-      "fresher jobs", "jobs for freshers", "fresher jobs this month", `fresher jobs ${when}`, "entry level jobs India",
-      "government jobs for freshers", "private jobs for freshers", "internships for freshers", "apprenticeship", "graduate trainee jobs",
-    ],
     alternates: { canonical: "/jobs/", types: { "application/rss+xml": "/jobs/feed.xml" } },
     openGraph: {
       title: `Fresher Jobs ${when} | SecureCV`,

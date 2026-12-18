@@ -1,10 +1,12 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { JobRow, JobSector } from "@/types/database";
 
 type SectorFilter = "all" | JobSector;
 const NEW_WINDOW_MS = 30 * 86_400_000;
+// Render listings in pages: all 120+ cards at once is slow to lay out on low-end phones.
+const PAGE_SIZE = 24;
 
 function formatDate(iso: string | null): string | null {
   if (!iso) return null;
@@ -48,6 +50,12 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
       (!q || `${j.title} ${j.organization} ${j.location ?? ""}`.toLowerCase().includes(q))
     );
   }, [jobs, sector, tag, onlyNew, query, now]);
+
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  // Start from the first page whenever the filters change.
+  useEffect(() => { setLimit(PAGE_SIZE); }, [sector, tag, onlyNew, query]);
+  const shown = visible.slice(0, limit);
+  const remaining = visible.length - shown.length;
 
   const sectorTabs: { id: SectorFilter; label: string }[] = [
     { id: "all", label: `All (${counts.all})` },
@@ -111,7 +119,7 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
         </div>
       ) : (
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {visible.map((j) => (
+          {shown.map((j) => (
             <li key={j.id} className="flex flex-col gap-2 p-5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -167,6 +175,19 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
             </li>
           ))}
         </ul>
+      )}
+
+      {remaining > 0 && (
+        <div className="flex flex-col items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setLimit((n) => n + PAGE_SIZE)}
+            className="px-5 py-2 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-300 dark:border-blue-400 text-sm font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/40"
+          >
+            Show {Math.min(PAGE_SIZE, remaining)} more
+          </button>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Showing {shown.length} of {visible.length}</p>
+        </div>
       )}
     </div>
   );

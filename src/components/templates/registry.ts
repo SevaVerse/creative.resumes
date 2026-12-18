@@ -37,7 +37,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["fresher", "ats"],
     inkScore: 2,
     badgeColor: "bg-teal-600",
-    isNew: true,
     Component: CampusTemplate,
   },
   atsclassic: {
@@ -47,7 +46,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["ats", "fresher"],
     inkScore: 1,
     badgeColor: "bg-green-600",
-    isNew: true,
     Component: AtsClassicTemplate,
   },
   modern: {
@@ -57,7 +55,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["creative", "photo"],
     inkScore: 7,
     badgeColor: "bg-indigo-600",
-    isNew: true,
     Component: ModernTemplate,
   },
   minimalist: {
@@ -103,7 +100,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["ats"],
     inkScore: 3,
     badgeColor: "bg-slate-700",
-    isNew: true,
     Component: ExecutiveTemplate,
   },
   nordic: {
@@ -113,7 +109,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["ats", "fresher"],
     inkScore: 1,
     badgeColor: "bg-stone-500",
-    isNew: true,
     Component: NordicTemplate,
   },
   aurora: {
@@ -123,7 +118,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["creative", "photo"],
     inkScore: 7,
     badgeColor: "bg-fuchsia-600",
-    isNew: true,
     Component: AuroraTemplate,
   },
   timeline: {
@@ -133,7 +127,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["creative", "photo"],
     inkScore: 4,
     badgeColor: "bg-emerald-600",
-    isNew: true,
     Component: TimelineTemplate,
   },
   developer: {
@@ -143,7 +136,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["fresher", "ats"],
     inkScore: 3,
     badgeColor: "bg-sky-600",
-    isNew: true,
     Component: DeveloperTemplate,
   },
   horizon: {
@@ -153,7 +145,6 @@ export const TEMPLATES: Record<TemplateId, TemplateMeta> = {
     tags: ["creative", "photo"],
     inkScore: 8,
     badgeColor: "bg-teal-700",
-    isNew: true,
     Component: HorizonTemplate,
   },
 };

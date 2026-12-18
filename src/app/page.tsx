@@ -47,7 +47,7 @@ export default function HomePage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link href="/ats-checker/" className="p-5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 hover:border-blue-500">
           <h2 className="font-bold text-gray-900 dark:text-white">🎯 Free ATS resume checker</h2>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Paste your resume and a job description to see your score and the keywords you are missing. Runs in your browser.</p>
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Upload or paste your resume and a job description to see your score and the keywords you are missing. Runs in your browser.</p>
         </Link>
         <Link href="/roast-my-resume/" className="p-5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 hover:border-orange-500">
           <h2 className="font-bold text-gray-900 dark:text-white">🔥 Roast my resume</h2>

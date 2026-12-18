@@ -13,7 +13,6 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  keywords: ["roast my resume", "resume roast", "AI resume feedback", "resume review free", "funny resume review"],
   alternates: { canonical: "/roast-my-resume/" },
   openGraph: { title, description, url: "/roast-my-resume/", type: "website", images: ogImageMeta("/og/roast/start.png", "Roast my resume") },
   twitter: { card: "summary_large_image", title, description, images: ["/og/roast/start.png"] },

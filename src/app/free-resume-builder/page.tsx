@@ -11,7 +11,6 @@ const description = `A genuinely free resume builder: ${TEMPLATE_COUNT} template
 export const metadata: Metadata = {
   title,
   description,
-  keywords: ["free resume builder no paywall", "free resume builder no sign up", "resume builder free download", "free resume maker without watermark", "truly free resume builder"],
   alternates: { canonical: "/free-resume-builder/" },
   openGraph: { title, description, url: "/free-resume-builder/", type: "website" },
   twitter: { card: "summary_large_image", title, description },

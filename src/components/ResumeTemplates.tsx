@@ -57,7 +57,7 @@ export default function ResumeTemplates({ onSelect }: { onSelect: (id: TemplateI
                   aria-label={`Preview ${tpl.label}`}
                 >
                   <div className="rounded shadow-sm overflow-hidden pointer-events-none">
-                    <ScaledPreview maxHeight={300}>
+                    <ScaledPreview lazy maxHeight={300}>
                       <Component {...sampleFor(tpl.tags)} />
                     </ScaledPreview>
                   </div>

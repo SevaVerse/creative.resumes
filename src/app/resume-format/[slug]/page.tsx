@@ -27,7 +27,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title: f.title,
     description: f.description,
-    keywords: f.keywords,
     alternates: { canonical: path },
     openGraph: { title: f.title, description: f.description, url: path, type: "article", images: ogImageMeta(image, f.h1) },
     twitter: { card: "summary_large_image", title: f.title, description: f.description, images: [image] },

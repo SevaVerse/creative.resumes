@@ -62,7 +62,7 @@ export default function ResumeTemplatesIndex() {
               <li key={t.id} className="rounded-xl border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 overflow-hidden flex flex-col">
                 {/* Overlay link, not a wrapper: templates contain their own <a> tags and nested anchors break hydration. */}
                 <div className="relative border-b border-gray-200 dark:border-neutral-800">
-                  <ScaledPreview maxHeight={320}>
+                  <ScaledPreview lazy maxHeight={320}>
                     <Tpl {...sample} />
                   </ScaledPreview>
                   <Link href={`/resume-templates/${t.id}/`} className="absolute inset-0" aria-label={`${t.label} resume template`} />
