@@ -11,7 +11,7 @@
                     └──┬──────────┬─────────┬───┘
                        │          │         │
               ┌────────▼───┐ ┌────▼────┐ ┌──▼────────────────────────┐
-              │ Turso      │ │ Groq    │ │ Job sources (monthly)      │
+              │ Turso      │ │ Groq    │ │ Job sources (daily)        │
               │ (libSQL)   │ │ LLM API │ │ Employer ATS boards·Adzuna │
               │ HTTP client│ └─────────┘ │ RSS/Atom feeds · curated   │
               └────────────┘             └────────────────────────────┘
@@ -40,7 +40,7 @@ low-traffic side project. The replacement keeps costs at zero with fewer moving 
 * `users`, `accounts` — local identity; accounts link `(provider, provider_account_id)` → user.
 * `resumes` — JSON `data`, `template` validated against the template registry.
 * `analytics` — first-party counts only; no IP or user-agent is stored.
-* `jobs`, `job_runs` — monthly fresher job listings and refresh run stats.
+* `jobs`, `job_runs` — daily-refreshed fresher job listings and refresh run stats.
 
 Schema creation is idempotent and runs once per server instance on first DB access.
 
@@ -59,12 +59,15 @@ create the component, add its id to `TEMPLATE_IDS` (`src/types/resume.ts`) and a
 
 ## Fresher jobs pipeline
 
-`/api/cron/jobs/` (Vercel Cron, 1st of month 01:30 UTC) → `refreshJobs()` (`src/lib/jobs/aggregate.ts`):
+`/api/cron/jobs/` (Vercel Cron, daily 01:30 UTC = 07:00 IST) → `refreshJobs()` (`src/lib/jobs/aggregate.ts`),
+with the fetch-and-filter steps in `src/lib/jobs/pipeline.ts` (no database imports, shared with
+`scripts/jobs-dry-run.mjs`):
 
 1. Fetch all configured sources in parallel; one failing source never fails the run.
 2. Classify sector (government/private) and keep only entry-level roles (`src/lib/jobs/classify.ts`);
-   private roles must be in India or remote.
-3. Normalize (strip tracking params, decode HTML), dedupe by URL hash, upsert, prune stale/expired rows.
+   private roles must be in India or remote. Skip postings older than `JOBS_MAX_AGE_DAYS` (30).
+3. Normalize (strip tracking params, decode HTML), dedupe by URL hash and by company + title (employer
+   posting preferred over aggregator), upsert, prune stale/expired/too-old rows.
 4. Record stats in `job_runs` and revalidate `/jobs` + `/jobs/feed.xml` (ISR, 1h).
 
 ## Security notes

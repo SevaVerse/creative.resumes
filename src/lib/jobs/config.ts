@@ -12,7 +12,10 @@ export type JobsConfig = {
   adzuna?: { appId: string; appKey: string };
   boards: BoardConfig[];
   feeds: FeedConfig[];
+  /** Days a listing stays after it disappears from its source (it was filled or withdrawn). */
   retentionDays: number;
+  /** Listings first posted longer ago than this are skipped and removed, unless their last date is still ahead. */
+  maxAgeDays: number;
 };
 
 function parseSlugList(value?: string): { slug: string; name?: string }[] {
@@ -68,6 +71,8 @@ export function getJobsConfig(): JobsConfig {
     adzuna: ADZUNA_APP_ID && ADZUNA_APP_KEY ? { appId: ADZUNA_APP_ID, appKey: ADZUNA_APP_KEY } : undefined,
     boards: getBoards(),
     feeds: parseFeeds(process.env.JOB_FEEDS),
-    retentionDays: Math.max(7, Number(process.env.JOBS_RETENTION_DAYS) || 21),
+    // The refresh runs daily, so a listing missing for a few runs has been taken down by the employer.
+    retentionDays: Math.max(2, Number(process.env.JOBS_RETENTION_DAYS) || 3),
+    maxAgeDays: Math.max(7, Number(process.env.JOBS_MAX_AGE_DAYS) || 30),
   };
 }

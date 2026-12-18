@@ -33,7 +33,7 @@ export async function GET() {
 <channel>
   <title>SecureCV — Fresher Jobs This Month</title>
   <link>${esc(`${baseUrl}/jobs/`)}</link>
-  <description>Entry-level government and private jobs for freshers in India, refreshed monthly.</description>
+  <description>Entry-level government and private jobs for freshers in India, refreshed daily.</description>
   <language>en-IN</language>
 ${items}
 </channel>

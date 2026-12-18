@@ -16,7 +16,7 @@ export default function JobAlertsCta({ compact = false }: { compact?: boolean })
       className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/70 dark:bg-sky-950/30 ${compact ? "p-3" : "p-4"}`}
     >
       <p className="text-sm text-gray-800 dark:text-gray-200">
-        <strong>🔔 Get new fresher jobs first.</strong> One digest a month with every new listing — free, no spam.
+        <strong>🔔 Get new fresher jobs first.</strong> One digest a day with every new listing — free, no spam.
       </p>
       <div className="flex gap-2 shrink-0">
         {telegram && (

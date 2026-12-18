@@ -59,7 +59,7 @@ export default function HomePage() {
         </Link>
         <Link href="/jobs/" className="p-5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 hover:border-blue-500">
           <h2 className="font-bold text-gray-900 dark:text-white">💼 Fresher jobs in India</h2>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Entry-level government and private openings, refreshed every month. Share them on WhatsApp in one tap.</p>
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Entry-level government and private openings, refreshed every day. Share them on WhatsApp in one tap.</p>
         </Link>
       </div>
       <nav aria-label="Resume formats" className="flex flex-wrap gap-2 text-sm">

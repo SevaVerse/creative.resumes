@@ -17,12 +17,12 @@ import {
 } from "@/lib/jobs/seo";
 import { getBaseUrl } from "@/utils/baseUrl";
 
-// Listings are refreshed monthly by /api/cron/jobs; the page itself is cached for an hour.
+// Listings are refreshed daily by /api/cron/jobs; the page itself is cached for an hour.
 export const revalidate = 3600;
 
 const JOBS_FAQ: FaqItem[] = [
   { q: "What are fresher jobs?", a: "Jobs open to candidates with little or no work experience (0–1 years): internships, apprenticeships, trainee programmes, entry-level private roles and government vacancies filled through exams." },
-  { q: "How often is this fresher jobs list updated?", a: "Every month. New listings are marked “New”, and listings whose last date has passed are removed automatically." },
+  { q: "How often is this fresher jobs list updated?", a: "Every day, at 7 AM IST. Listings added in the last week are marked “New”, and listings that close, pass their last date or are older than 30 days are removed automatically." },
   { q: "Is it free to apply?", a: "Yes. SecureCV never charges for jobs, and every listing links to the original posting — the employer's careers page, the recruiting body's official notice, or the job board it was listed on. Never pay an agent to get a job." },
   { q: "How do I make a resume as a fresher?", a: "Lead with education, then projects, internships and skills. SecureCV's free Campus template is designed for freshers and exports an ATS-friendly PDF." },
 ];
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { jobs, lastRun } = await loadJobsData();
   const when = monthYear(lastRun ? new Date(lastRun) : new Date());
   const count = jobs.length > 0 ? `${jobs.length}+ ` : "";
-  const description = `${count}latest fresher jobs in India for ${when}: entry-level private jobs, internships, apprenticeships and government vacancies for freshers. Updated monthly — free, no sign-up.`;
+  const description = `${count}latest fresher jobs in India for ${when}: entry-level private jobs, internships, apprenticeships and government vacancies for freshers. Updated daily — free, no sign-up.`;
   return {
     title: { absolute: `Fresher Jobs ${when} — Latest Entry-Level, Govt & Private Jobs in India | SecureCV` },
     description,
@@ -59,7 +59,7 @@ export default async function JobsPage() {
       "@type": "CollectionPage",
       name: "Fresher Jobs This Month",
       url: `${baseUrl}/jobs/`,
-      description: "Monthly list of entry-level government and private jobs for freshers in India.",
+      description: "Daily-updated list of entry-level government and private jobs for freshers in India.",
       ...(lastRun ? { dateModified: lastRun } : {}),
       isPartOf: { "@type": "WebSite", name: "SecureCV", url: baseUrl },
     },
@@ -80,7 +80,7 @@ export default async function JobsPage() {
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">Fresher jobs this month</h1>
           <p className="text-gray-600 dark:text-gray-300 max-w-3xl">
             Entry-level openings, internships, apprenticeships and government vacancies for freshers in India — collected
-            from public job APIs and official feeds and refreshed every month. Always verify details and apply on the
+            from public job APIs and official feeds and refreshed every day. Always verify details and apply on the
             official website; SecureCV never charges for jobs.
           </p>
           <div className="flex flex-wrap gap-3 text-sm">
