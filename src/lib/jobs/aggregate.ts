@@ -1,6 +1,6 @@
 import "server-only";
 import { getJobsConfig } from "./config";
-import { buildSources, runSource, toEntryLevelRows } from "./pipeline";
+import { buildSources, runSources, toEntryLevelRows } from "./pipeline";
 import { pruneJobs, recordJobRun, upsertJobs } from "@/lib/db/jobs";
 import { logger } from "@/utils/logger";
 
@@ -8,7 +8,7 @@ import { logger } from "@/utils/logger";
 export async function refreshJobs() {
   const startedAt = new Date().toISOString();
   const cfg = getJobsConfig();
-  const results = await Promise.all(buildSources().map(runSource));
+  const results = await runSources(buildSources());
   const rows = toEntryLevelRows(results.flatMap((r) => r.jobs), { maxAgeDays: cfg.maxAgeDays });
   const inserted = await upsertJobs(rows);
   // Listings that left their board (filled or withdrawn) are dropped after `retentionDays`. Rows from a

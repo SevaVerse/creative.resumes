@@ -53,6 +53,23 @@ export async function runSource(source: JobSource): Promise<SourceResult & { sco
   }
 }
 
+/**
+ * Runs every source, a few at a time: boards that return full descriptions are large, and fetching all of
+ * them at once starves the small ones into timeouts. Results keep the order of `sources`.
+ */
+export async function runSources(sources: JobSource[], concurrency = 8): Promise<Awaited<ReturnType<typeof runSource>>[]> {
+  const results: Awaited<ReturnType<typeof runSource>>[] = new Array(sources.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < sources.length) {
+      const i = next++;
+      results[i] = await runSource(sources[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, sources.length) }, worker));
+  return results;
+}
+
 function normalizeUrl(url: string): string {
   const u = new URL(url);
   for (const p of [...u.searchParams.keys()]) if (/^utm_|^ref$|^source$/i.test(p)) u.searchParams.delete(p);

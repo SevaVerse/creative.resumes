@@ -10,14 +10,14 @@ import { appendFileSync } from "node:fs";
 
 register("./lib/ts-hooks.mjs", import.meta.url);
 
-const { buildSources, runSource, toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
+const { buildSources, runSources, toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
 const { getJobsConfig } = await import("../src/lib/jobs/config.ts");
 const { classifySector, isEntryLevel, isIndiaOrRemote, looksSenior } = await import("../src/lib/jobs/classify.ts");
 
 const cfg = getJobsConfig();
 const sources = buildSources();
 const started = Date.now();
-const results = await Promise.all(sources.map(runSource));
+const results = await runSources(sources);
 const rows = toEntryLevelRows(results.flatMap((r) => r.jobs), { maxAgeDays: cfg.maxAgeDays });
 const seconds = ((Date.now() - started) / 1000).toFixed(1);
 

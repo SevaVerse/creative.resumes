@@ -15,7 +15,7 @@ type GreenhouseJob = {
 };
 
 export async function fetchGreenhouseBoard(board: string, displayName?: string): Promise<RawJob[]> {
-  const res = await fetchWithTimeout(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board)}/jobs?content=true`);
+  const res = await fetchWithTimeout(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board)}/jobs?content=true`, {}, 30_000);
   const body = (await res.json()) as { jobs?: GreenhouseJob[] };
   return (body.jobs ?? []).map((j) => ({
     source: "Greenhouse",
