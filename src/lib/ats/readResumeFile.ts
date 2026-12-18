@@ -18,13 +18,28 @@ function kindOf(file: File): Kind | null {
   return null;
 }
 
+// pdf.js is loaded from our own origin with a native import(): the bundler can't parse the prebuilt file
+// (see src/app/vendor/pdfjs.mjs/route.ts). It sets globalThis.pdfjsWorker, so parsing runs on the main thread.
+const PDFJS_URL = "/vendor/pdfjs.mjs";
+
+type TextItem = { str?: string; hasEOL?: boolean };
+type PdfPage = { getTextContent: () => Promise<{ items: TextItem[] }> };
+type PdfDocument = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy: () => Promise<void> };
+type PdfJs = {
+  getDocument: (src: { data: Uint8Array; isEvalSupported: boolean; useSystemFonts: boolean }) => { promise: Promise<PdfDocument> };
+};
+
 async function readPdf(buffer: ArrayBuffer): Promise<string> {
   ensurePromiseTry();
-  const { extractText, getDocumentProxy } = await import("unpdf");
-  const pdf = await getDocumentProxy(new Uint8Array(buffer));
+  const pdfjs = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PDFJS_URL)) as PdfJs;
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false, useSystemFonts: true }).promise;
   try {
-    const { text } = await extractText(pdf, { mergePages: false });
-    return text.join("\n\n");
+    const pages: string[] = [];
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const content = await (await pdf.getPage(n)).getTextContent();
+      pages.push(content.items.map((i) => (i.str ?? "") + (i.hasEOL ? "\n" : "")).join(""));
+    }
+    return pages.join("\n\n");
   } finally {
     void pdf.destroy();
   }
