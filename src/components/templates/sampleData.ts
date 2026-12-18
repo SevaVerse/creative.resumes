@@ -42,6 +42,8 @@ export const SAMPLE_EXPERIENCED: ResumeData = {
   ...SAMPLE_FRESHER,
   name: "Rahul Verma",
   email: "rahul.verma@example.com",
+  website: "github.com/rahulverma",
+  linkedin: "linkedin.com/in/rahulverma",
   summary:
     "Software engineer with 5+ years building scalable web platforms. Led teams of 4–6 engineers and shipped products used by millions.",
   experiences: [

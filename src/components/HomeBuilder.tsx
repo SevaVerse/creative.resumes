@@ -130,12 +130,12 @@ import type { Resume } from "@/types/database";
 // Future-proof features list for the homepage tile (easy to extend)
 type Feature = { id: string; title: string; description: string; icon?: string }
 const FEATURES: Feature[] = [
-  { id: "privacy", title: "Privacy‑first", description: "No ads or trackers. Your data stays yours; PDFs render on your client only when you export.", icon: "🔒" },
+  { id: "privacy", title: "Privacy‑first", description: "No ads or trackers. Your data stays yours, and PDFs are generated on demand and never stored.", icon: "🔒" },
   { id: "free", title: "Forever Free", description: "All core features at no cost—no trials, no paywalls.", icon: "🆓" },
   {
     id: "templates",
     title: `${TEMPLATE_COUNT} Pro Templates`,
-    description: `Including ${NEW_TEMPLATES.length} new designs like ${NEW_TEMPLATES.slice(0, 4).map((t) => t.label.replace(/ \(.*\)$/, "")).join(", ")} and more. Switch any time with a live preview.`,
+    description: `Including ${NEW_TEMPLATES.slice(0, 4).map((t) => t.label.replace(/ \(.*\)$/, "")).join(", ")} and more. Switch any time with a live preview.`,
     icon: "🎨",
   },
   { id: "ats", title: "Free ATS Checker", description: "Score your resume against any job description. Runs in your browser — nothing is uploaded.", icon: "🎯" },
@@ -670,7 +670,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       <main className="w-full max-w-6xl flex flex-col items-center gap-6">
         {/* Trust + Metrics summary */}
         {showBuilder && (
-        <div className="w-full flex items-center justify-end">
+        <div className="relative z-10 w-full flex items-center justify-end">
           <div
             aria-label="Site metrics"
             className="inline-flex items-center gap-3 px-3 py-2 rounded-full border border-gray-200/80 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-sm shadow-sm text-gray-700 dark:text-gray-200 text-sm"
@@ -742,14 +742,6 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                   <div className="group p-4 rounded-lg border border-blue-200/60 dark:border-blue-800/50 bg-blue-50/70 dark:bg-blue-900/30 backdrop-blur supports-[backdrop-filter]:bg-blue-50/50 dark:supports-[backdrop-filter]:bg-blue-900/25 text-sm text-blue-900 dark:text-blue-200 leading-relaxed shadow-sm">
                     <p>
                       If this saves you time and you can afford it, a small contribution helps keep it <strong>free & privacy‑first</strong> for everyone.
-                      <button
-                        onClick={() => {
-                          const el = document.querySelector('[data-bmc]') as HTMLElement | null;
-                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); else window.open('https://www.buymeacoffee.com/sevaverse', '_blank');
-                        }}
-                        className="ml-1 underline decoration-dotted font-medium hover:text-blue-700 dark:hover:text-blue-300"
-                      >
-                      </button>
                     </p>
                     <button
                       aria-label="Dismiss support message"
@@ -780,7 +772,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 
         {/* Template selection */}
         {showBuilder && (
-          <div className="w-full max-w-6xl flex justify-start">
+          <div className="relative z-10 w-full max-w-6xl flex justify-start">
             <button
               type="button"
               onClick={goToLanding}

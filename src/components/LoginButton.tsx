@@ -6,7 +6,8 @@ export function LoginButton() {
   const { user, loading, signInWithGoogle, signInWithGithub, signOut } = useAuth()
 
   if (loading) {
-    return <div className="h-10 w-32 bg-gray-200 animate-pulse rounded" />
+    // Sized like the two sign-in buttons below, so the header does not jump once the session loads.
+    return <div aria-hidden="true" className="h-9 w-[100px] sm:w-[222px] bg-gray-200 dark:bg-neutral-800 animate-pulse rounded" />
   }
 
   if (user) {
