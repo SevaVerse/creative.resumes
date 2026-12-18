@@ -78,16 +78,20 @@ sign-in the account is linked by email, so saved resumes reappear.
 
 ### Fresher jobs board
 
-* `CRON_SECRET` protects `GET /api/cron/jobs/`. Vercel Cron calls it on the **1st of each month at 07:00 IST** (`vercel.json`).
+* `CRON_SECRET` protects `GET /api/cron/jobs/`. Vercel Cron calls it **every day at 07:00 IST** (`vercel.json`; daily crons are free on the Hobby plan).
 * Sources: employers' own careers boards on **Greenhouse, Lever, Ashby and SmartRecruiters**, from the verified
   registry in `src/data/jobs/employers.ts` (public APIs, no keys; extra boards via `GREENHOUSE_BOARDS`,
   `LEVER_COMPANIES`, `ASHBY_BOARDS`, `SMARTRECRUITERS_COMPANIES`), plus the optional **Adzuna** India API
   (`ADZUNA_APP_ID/KEY`, free, supplementary), any **RSS/Atom** feed (`JOB_FEEDS`), and hand-curated listings in
   `src/data/jobs/curated.ts`.
-* Jobs are filtered to entry-level roles (fresher/trainee/intern/apprentice/0–2 yrs, not senior), deduplicated,
-  kept for `JOBS_RETENTION_DAYS` (default 21) or until their last date, so each monthly run
-  replaces the previous month's listings. Listings from a source that failed in a run are kept (until their last date),
+* Jobs are filtered to entry-level roles in India or open-to-India remote (fresher/trainee/intern/apprentice/0–2 yrs,
+  not senior, no "2+ years" in the description). Duplicates are dropped by link and by company + title, keeping the
+  employer's own posting over an aggregator's. Postings older than `JOBS_MAX_AGE_DAYS` (default 30) are skipped and
+  removed, and a listing that disappears from its source is removed after `JOBS_RETENTION_DAYS` (default 3) runs;
+  a listing with a last date still ahead is kept until that date. Listings from a source that failed in a run are kept,
   so one broken board never empties its listings or blocks clean-up of the others.
+* Dry run (fetch + filter, no database, no keys): `node scripts/jobs-dry-run.mjs` (Node 22.6+). The
+  **Jobs feed check** GitHub Action runs it on pull requests that touch the jobs pipeline, and on demand.
 * Manual refresh: `curl -H "Authorization: Bearer $CRON_SECRET" https://securecv.co.in/api/cron/jobs/`
 
 ---

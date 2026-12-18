@@ -62,25 +62,30 @@ export async function upsertJobs(jobs: JobUpsert[]): Promise<number> {
 }
 
 /**
- * Removes listings whose last date has passed, and listings not seen recently unless they belong to
- * one of the `keep` scopes (sources that failed this run, so their absence says nothing).
+ * Removes listings whose last date has passed; listings not seen for `retentionDays` (unless they belong
+ * to one of the `keep` scopes: sources that failed this run, so their absence says nothing); and listings
+ * first posted more than `maxAgeDays` ago. A listing whose last date is still ahead is kept until then.
  */
-export async function pruneJobs(retentionDays: number, keep: SourceScope[] = []): Promise<number> {
+export async function pruneJobs(options: { retentionDays: number; maxAgeDays: number; keep?: SourceScope[] }): Promise<number> {
+  const { retentionDays, maxAgeDays, keep = [] } = options;
   const db = await getDb();
-  const cutoff = new Date(Date.now() - retentionDays * 86_400_000).toISOString();
-  const today = new Date().toISOString().slice(0, 10);
+  const now = Date.now();
+  const unseenSince = new Date(now - retentionDays * 86_400_000).toISOString();
+  const postedBefore = new Date(now - maxAgeDays * 86_400_000).toISOString();
+  const today = new Date(now).toISOString().slice(0, 10);
   const keepSql = keep.map((k) => (k.organization === undefined ? "source = ?" : "(source = ? AND organization = ?)"));
   const keepArgs = keep.flatMap((k) => (k.organization === undefined ? [k.source] : [k.source, k.organization]));
   const stale = keepSql.length ? `(last_seen_at < ? AND NOT (${keepSql.join(" OR ")}))` : "last_seen_at < ?";
   const rs = await db.execute({
-    sql: `DELETE FROM jobs WHERE ${stale} OR (last_date IS NOT NULL AND substr(last_date, 1, 10) < ?)`,
-    args: [cutoff, ...keepArgs, today],
+    sql: `DELETE FROM jobs WHERE (last_date IS NOT NULL AND substr(last_date, 1, 10) < ?)
+            OR (last_date IS NULL AND (${stale} OR (posted_at IS NOT NULL AND posted_at < ?)))`,
+    args: [today, unseenSince, ...keepArgs, postedBefore],
   });
   return rs.rowsAffected;
 }
 
-// Listings whose last date has passed are hidden at read time: the refresh that deletes them
-// runs only monthly, and a closed vacancy must not be shown (or offered to Google for Jobs) meanwhile.
+// Listings whose last date has passed are hidden at read time: the refresh that deletes them runs once
+// a day, and a closed vacancy must not be shown (or offered to Google for Jobs) meanwhile.
 // Same UTC-day rule as pruneJobs(), so a listing stays visible through its last date.
 const OPEN_SQL = "(last_date IS NULL OR substr(last_date, 1, 10) >= ?)";
 const todayUtc = () => new Date().toISOString().slice(0, 10);

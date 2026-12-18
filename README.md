@@ -28,7 +28,7 @@ If this tool helps you, please consider supporting its development. Your contrib
 *   **Resume Format Guides (`/resume-format`):** India-specific guides for freshers, B.Tech, B.Com, government jobs, biodata and internships.
 *   **Live Preview Builder:** Split-screen editing, template gallery with real thumbnails and filters, "start from a fresher example".
 *   **AI-Powered Rewrites & Import:** Groq-powered rewriting and PDF/DOCX resume import.
-*   **Fresher Jobs (`/jobs`):** Entry-level government and private openings refreshed monthly, browsable by category, city and qualification (10th, 12th, ITI, diploma, graduate), with an RSS feed, one-tap WhatsApp/Telegram sharing and an optional Telegram alerts channel.
+*   **Fresher Jobs (`/jobs`):** Entry-level government and private openings refreshed daily, browsable by category, city and qualification (10th, 12th, ITI, diploma, graduate), with an RSS feed, one-tap WhatsApp/Telegram sharing and an optional Telegram alerts channel.
 *   **One-Click PDF Export**, gamified resume score, and an eco-friendly carbon score per template.
 
 ---
@@ -40,7 +40,7 @@ If this tool helps you, please consider supporting its development. Your contrib
 *   **Database:** Turso (libSQL) — local SQLite file in development
 *   **AI:** Groq API
 *   **PDF Generation:** Puppeteer / @sparticuz/chromium
-*   **Deployment:** Vercel (+ Vercel Cron for the monthly jobs refresh)
+*   **Deployment:** Vercel (+ Vercel Cron for the daily jobs refresh)
 
 ---
 

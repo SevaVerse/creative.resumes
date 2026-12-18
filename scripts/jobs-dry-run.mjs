@@ -1,0 +1,61 @@
+// Dry run of the daily jobs refresh: fetches every configured source and applies the same filters as
+// /api/cron/jobs, then prints what would be stored. It writes nothing and needs no database or keys
+// (Adzuna and RSS feeds join in only when their environment variables are set).
+//
+//   node scripts/jobs-dry-run.mjs            # Node 22.6+ (older 22.x: add --experimental-strip-types)
+//
+// Exits non-zero when no listing at all would be stored, which means the pipeline or the network is broken.
+import { register } from "node:module";
+import { appendFileSync } from "node:fs";
+
+register("./lib/ts-hooks.mjs", import.meta.url);
+
+const { buildSources, runSource, toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
+const { getJobsConfig } = await import("../src/lib/jobs/config.ts");
+
+const cfg = getJobsConfig();
+const sources = buildSources();
+const started = Date.now();
+const results = await Promise.all(sources.map(runSource));
+const rows = toEntryLevelRows(results.flatMap((r) => r.jobs), { maxAgeDays: cfg.maxAgeDays });
+const seconds = ((Date.now() - started) / 1000).toFixed(1);
+
+const accepted = new Map();
+for (const row of rows) {
+  const key = `${row.source}|${row.organization}`;
+  accepted.set(key, (accepted.get(key) ?? 0) + 1);
+}
+const failed = results.filter((r) => r.error);
+const fetched = results.reduce((n, r) => n + r.jobs.length, 0);
+
+const lines = [
+  `## Jobs feed dry run`,
+  ``,
+  `- Sources: ${sources.length} (${cfg.boards.length} employer boards), failed: ${failed.length}, took ${seconds}s`,
+  `- Fetched: ${fetched} postings; would store: **${rows.length}** entry-level India listings ` +
+    `(${rows.filter((r) => r.sector === "government").length} government, ${rows.filter((r) => r.sector === "private").length} private)`,
+  `- Rules: max age ${cfg.maxAgeDays} days, removed ${cfg.retentionDays} days after leaving their source`,
+  ``,
+  `| Source | Fetched | Kept | Error |`,
+  `| --- | ---: | ---: | --- |`,
+  ...results.map((r, i) => {
+    const s = sources[i].scope;
+    const kept = s.organization
+      ? accepted.get(`${s.source}|${s.organization}`) ?? 0
+      : [...accepted].filter(([k]) => k.startsWith(`${s.source}|`)).reduce((n, [, v]) => n + v, 0);
+    return `| ${r.source} | ${r.jobs.length} | ${kept} | ${r.error ? r.error.replace(/\|/g, "/") : ""} |`;
+  }),
+  ``,
+  `### Sample listings`,
+  ``,
+  ...rows.slice(0, 25).map((r) => `- ${r.title} · ${r.organization} · ${r.location ?? "location not given"} · ${r.posted_at?.slice(0, 10) ?? "no date"}`),
+  ``,
+];
+const report = lines.join("\n");
+console.log(report);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + "\n");
+for (const r of failed) console.log(`::warning title=Job source failed::${r.source}: ${r.error}`);
+if (rows.length === 0) {
+  console.error("No listings would be stored: check the sources above.");
+  process.exit(1);
+}

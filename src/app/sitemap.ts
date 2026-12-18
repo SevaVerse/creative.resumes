@@ -9,7 +9,7 @@ import { logger } from "@/utils/logger";
 import { TEMPLATE_IDS } from "@/types/resume";
 import { RESUME_FORMATS } from "@/data/resumeFormats";
 
-// Regenerate hourly so new monthly listings reach crawlers quickly.
+// Regenerate hourly so new daily listings reach crawlers quickly.
 export const revalidate = 3600;
 
 // Bump when the homepage content actually changes, so crawlers aren't told it changes hourly.

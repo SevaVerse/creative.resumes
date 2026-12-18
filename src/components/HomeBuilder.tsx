@@ -142,7 +142,7 @@ const FEATURES: Feature[] = [
     icon: "🎨",
   },
   { id: "ats", title: "Free ATS Checker", description: "Score your resume against any job description. Runs in your browser — nothing is uploaded.", icon: "🎯" },
-  { id: "jobs", title: "Monthly Fresher Jobs", description: "Entry-level government and private openings, refreshed every month on the Jobs board.", icon: "💼" },
+  { id: "jobs", title: "Daily Fresher Jobs", description: "Entry-level government and private openings, refreshed every day on the Jobs board.", icon: "💼" },
   { id: "ai-rewrite", title: "AI Rewrite Capabilities", description: "Enhance your resume content with AI-powered text rewriting for professional summary, experience, and projects.", icon: "🤖" },
   { id: "carbon-calculator", title: "Carbon Footprint per Template", description: "Every template shows an eco score and an estimated g CO₂e per printed page, so you can pick a lighter design.", icon: "🌱" },
   { id: "structured-data", title: "Structured Experience + Skills", description: "Work history with dates, and slider-based skill levels.", icon: "🧩" },
@@ -739,7 +739,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                 href="/jobs"
                 className="mt-4 inline-flex items-center gap-2 rounded-lg border border-teal-300/80 bg-teal-50/80 px-4 py-2 text-sm font-medium text-teal-900 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-100 dark:hover:bg-teal-900/50"
               >
-                💼 New: Monthly entry-level jobs for freshers (Govt + Private) →
+                💼 New: Daily entry-level jobs for freshers (Govt + Private) →
               </Link>
               <div className="mt-4 flex items-center gap-4 justify-center md:justify-start">
                 <BuyMeCoffee />

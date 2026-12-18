@@ -1,0 +1,29 @@
+# Dry run of the daily jobs refresh (scripts/jobs-dry-run.mjs): fetches every employer board in
+# src/data/jobs/employers.ts through its public API and applies the site's filters, without a database,
+# keys or npm install. Runs on pull requests that touch the jobs pipeline, and on demand.
+name: Jobs feed check
+
+on:
+  pull_request:
+    paths:
+      - "src/lib/jobs/**"
+      - "src/data/jobs/**"
+      - "scripts/jobs-dry-run.mjs"
+      - "scripts/lib/ts-hooks.mjs"
+      - ".github/workflows/jobs-feed-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch and filter jobs (no writes)
+        run: node scripts/jobs-dry-run.mjs

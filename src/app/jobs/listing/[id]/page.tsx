@@ -17,7 +17,7 @@ import ShareButtons from "@/components/ShareButtons";
 import JobAlertsCta from "@/components/jobs/JobAlertsCta";
 import { ogImageMeta } from "@/lib/ogImage";
 
-// Rendered on first request and cached; the monthly cron revalidates /jobs/*.
+// Rendered on first request and cached; the daily cron revalidates /jobs/*.
 export const revalidate = 3600;
 
 type Params = { id: string };

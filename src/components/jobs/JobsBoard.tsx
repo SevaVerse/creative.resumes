@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { JobRow, JobSector } from "@/types/database";
 
 type SectorFilter = "all" | JobSector;
-const NEW_WINDOW_MS = 30 * 86_400_000;
+const NEW_WINDOW_MS = 7 * 86_400_000;
 // Render listings in pages: all 120+ cards at once is slow to lay out on low-end phones.
 const PAGE_SIZE = 24;
 
@@ -96,7 +96,7 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300 mr-2">
           <input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} className="h-4 w-4 rounded" />
-          New this month only
+          New this week only
         </label>
         {allTags.map((t) => (
           <button
@@ -114,7 +114,7 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
       {visible.length === 0 ? (
         <div className="p-10 text-center rounded-xl border border-dashed border-gray-300 dark:border-neutral-700 text-gray-600 dark:text-gray-400">
           {jobs.length === 0
-            ? "This month's listings are being prepared. Check back soon — meanwhile, use the official portals below."
+            ? "New listings are added every morning. Check back tomorrow — meanwhile, use the official portals below."
             : "No jobs match these filters."}
         </div>
       ) : (

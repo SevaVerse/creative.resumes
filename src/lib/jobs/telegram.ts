@@ -1,6 +1,6 @@
 import "server-only";
 import type { JobRow } from "@/types/database";
-import { jobDetailPath, monthYear } from "./seo";
+import { jobDetailPath } from "./seo";
 import { logger } from "@/utils/logger";
 
 // Posts a digest of new listings to a Telegram channel after each refresh.
@@ -36,7 +36,8 @@ export function buildTelegramDigest(baseUrl: string, jobs: JobRow[], now = new D
       const where = j.location ? ` · ${escapeHtml(j.location)}` : "";
       return `${tag} <a href="${escapeHtml(`${baseUrl}${jobDetailPath(j.id)}`)}">${escapeHtml(j.title)}</a> — ${escapeHtml(j.organization)}${where}${last ? ` · <b>apply by ${last}</b>` : ""}`;
     });
-    const header = i === 0 ? `<b>🆕 ${jobs.length} new fresher jobs · ${escapeHtml(monthYear(now))}</b>\n\n` : "";
+    const day = now.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+    const header = i === 0 ? `<b>🆕 ${jobs.length} new fresher ${jobs.length === 1 ? "job" : "jobs"} · ${escapeHtml(day)}</b>\n\n` : "";
     messages.push(header + lines.join("\n"));
   }
   const footer = `\n\nAll listings: ${escapeHtml(`${baseUrl}/jobs/`)}\nFree fresher resume: ${escapeHtml(`${baseUrl}/resume-templates/campus/`)}\n<i>Never pay anyone to apply for a job.</i>`;
