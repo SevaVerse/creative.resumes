@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from "../http";
-import { stripHtml, toIsoDate, truncate } from "../text";
+import { DETAILS_MAX, stripHtml, toIsoDate, truncate } from "../text";
 import type { RawJob } from "../types";
 
 // Public Ashby job boards: https://developers.ashbyhq.com/docs/public-job-posting-api (no key required).
@@ -47,6 +47,7 @@ export async function fetchAshbyBoard(board: string, displayName?: string): Prom
       location: pickLocation(j),
       employmentType: (j.employmentType && EMPLOYMENT_TYPES[j.employmentType]) || null,
       summary: j.descriptionPlain ? truncate(stripHtml(j.descriptionPlain), 280) : null,
+      details: j.descriptionPlain ? truncate(stripHtml(j.descriptionPlain), DETAILS_MAX) : null,
       postedAt: toIsoDate(j.publishedAt),
       sector: "private" as const,
     }));

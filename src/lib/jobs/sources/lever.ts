@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from "../http";
-import { stripHtml, toIsoDate, truncate } from "../text";
+import { DETAILS_MAX, stripHtml, toIsoDate, truncate } from "../text";
 import type { RawJob } from "../types";
 
 // Public Lever postings API: https://github.com/lever/postings-api (no key required).
@@ -9,6 +9,9 @@ type LeverPosting = {
   hostedUrl: string;
   createdAt?: number;
   descriptionPlain?: string;
+  additionalPlain?: string;
+  /** Requirement and responsibility bullets ("What you'll need"), as HTML. */
+  lists?: { text?: string; content?: string }[];
   /** ISO 3166-1 alpha-2, e.g. "IN". */
   country?: string;
   categories?: { location?: string; commitment?: string; team?: string };
@@ -32,6 +35,10 @@ export async function fetchLeverCompany(company: string, displayName?: string): 
     location: locationOf(p),
     employmentType: p.categories?.commitment ?? null,
     summary: p.descriptionPlain ? truncate(stripHtml(p.descriptionPlain), 280) : null,
+    details: truncate(
+      stripHtml([p.descriptionPlain, ...(p.lists ?? []).flatMap((l) => [l.text, l.content]), p.additionalPlain].filter(Boolean).join(" \n ")),
+      DETAILS_MAX,
+    ),
     postedAt: toIsoDate(p.createdAt),
     sector: "private" as const,
   }));

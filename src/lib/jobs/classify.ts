@@ -28,6 +28,19 @@ const ENTRY_SIGNALS = [
   /\b(?:class|batch) of 20\d\d\b|\b20\d\d (?:batch|pass[\s-]?outs?|grads?)\b/i,
 ];
 
+// Signals strong enough to trust anywhere in a full job description. Broad title words such as
+// "graduate" or "intern" are left out: descriptions use them about degrees and teammates.
+const DESCRIPTION_ENTRY_SIGNALS = [
+  /\bfreshers?\b/i,
+  /\bentry[\s-]?level (?:role|position|job|opening|candidates?)\b/i,
+  /\bnew[\s-]?grads?\b|\brecent (?:college )?graduates?\b|\bgraduate trainee\b/i,
+  /\bfinal[\s-]year students?\b|\b20\d\d (?:batch|pass[\s-]?outs?)\b/i,
+  /\b[0-2]\s*(?:-|–|to)\s*[12]\s*(?:years?|yrs?)\b/i,
+  /\b(?:up\s*to|upto|max(?:imum)?)\s*[12]\s*(?:years?|yrs?)\b/i,
+  /\b[0-2]\s*\+?\s*(?:years?|yrs?)\.?\s+(?:of\s+)?(?:relevant\s+|work\s+|professional\s+)?(?:experience|exp)\b/i,
+  /\bno (?:prior )?(?:work )?experience (?:is )?(?:required|needed)\b/i,
+];
+
 const SENIOR_SIGNALS = [
   /\bsenior\b|\bsr\.?\s/i,
   /\blead\b|\bprincipal\b|\bstaff\b|\barchitect\b/i,
@@ -88,11 +101,14 @@ export function looksSenior(text: string): boolean {
 export function isEntryLevel(job: RawJob, sector: JobSector): boolean {
   const title = job.title || "";
   if (looksSenior(title)) return false;
+  const description = `${job.summary ?? ""} ${job.details ?? ""}`;
   // Applies to trusted sources too: a "fresher" search can still return ads that want experience.
-  if (requiresExperience(job.summary ?? "")) return false;
+  if (requiresExperience(description)) return false;
   if (job.trustedEntryLevel) return true;
   const haystack = `${title} ${job.employmentType ?? ""} ${job.summary ?? ""}`;
   if (ENTRY_SIGNALS.some((re) => re.test(haystack))) return true;
+  // "0-2 years", "freshers welcome" and the like usually sit in the requirements, past the summary.
+  if (job.details && DESCRIPTION_ENTRY_SIGNALS.some((re) => re.test(job.details ?? ""))) return true;
   // Most government notices are open to fresh graduates via exams.
   return sector === "government" && GOVT_RECRUITMENT_SIGNALS.some((re) => re.test(title));
 }
