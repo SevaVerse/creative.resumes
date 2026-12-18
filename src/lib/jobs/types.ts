@@ -8,6 +8,8 @@ export type RawJob = {
   url: string;
   location?: string | null;
   summary?: string | null;
+  /** Fuller plain-text description, used only to classify the job (never stored or shown). */
+  details?: string | null;
   employmentType?: string | null;
   postedAt?: string | null;
   lastDate?: string | null;

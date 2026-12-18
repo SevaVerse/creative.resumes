@@ -20,6 +20,9 @@ export function stripHtml(input: string | null | undefined): string {
     .trim();
 }
 
+/** Longest description kept for classification: requirements sit well past the opening summary. */
+export const DETAILS_MAX = 8000;
+
 export function truncate(input: string, max: number): string {
   return input.length <= max ? input : `${input.slice(0, max - 1).trimEnd()}…`;
 }

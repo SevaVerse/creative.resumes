@@ -13,6 +13,7 @@ import {
   itemListJsonLd,
   jsonLd,
   monthYear,
+  THIN_LISTING_COUNT,
   type FaqItem,
 } from "@/lib/jobs/seo";
 import { getBaseUrl } from "@/utils/baseUrl";
@@ -30,10 +31,27 @@ const JOBS_FAQ: FaqItem[] = [
 export async function generateMetadata(): Promise<Metadata> {
   const { jobs, lastRun } = await loadJobsData();
   const when = monthYear(lastRun ? new Date(lastRun) : new Date());
-  const count = jobs.length > 0 ? `${jobs.length}+ ` : "";
-  const description = `${count}latest fresher jobs in India for ${when}: entry-level private jobs, internships, apprenticeships and government vacancies for freshers. Updated daily — free, no sign-up.`;
+  // Name only the kinds of listing the board has right now, so the snippet never promises an empty one.
+  const countOf = (slug: string) => {
+    const category = JOB_CATEGORIES.find((c) => c.slug === slug);
+    return category ? jobs.filter(category.match).length : 0;
+  };
+  const kinds = [
+    countOf("private") > 0 && "private jobs",
+    countOf("internships") > 0 && "internships",
+    countOf("apprenticeships") > 0 && "apprenticeships",
+    countOf("government") > 0 && "govt vacancies",
+  ].filter(Boolean) as string[];
+  const kindList = kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} and ${kinds[kinds.length - 1]}` : kinds[0] ?? "jobs and internships";
+  const openings = jobs.length > 0 ? `${jobs.length}+ openings` : "Openings";
+  // Offer browsing by city or education only when those pages are linked (enough listings to show).
+  const linked = (slugs: string[]) => slugs.some((slug) => countOf(slug) >= THIN_LISTING_COUNT);
+  const byCity = linked(["bangalore", "hyderabad", "pune", "chennai", "mumbai", "delhi-ncr"]);
+  const byEducation = linked(["10th-pass", "12th-pass", "iti", "diploma", "graduate"]);
+  const browse = byCity && byEducation ? " Filter by city and education." : byCity ? " Filter by city." : byEducation ? " Filter by education." : "";
+  const description = `${openings} for freshers: ${kindList}.${browse} Free, no sign-up.`;
   return {
-    title: { absolute: `Fresher Jobs ${when} — Latest Entry-Level, Govt & Private Jobs in India | SecureCV` },
+    title: { absolute: `Fresher Jobs in India, Updated Daily (${when}) | SecureCV` },
     description,
     alternates: { canonical: "/jobs/", types: { "application/rss+xml": "/jobs/feed.xml" } },
     openGraph: {

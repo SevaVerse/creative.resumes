@@ -45,6 +45,7 @@ export async function upsertJobs(jobs: JobUpsert[]): Promise<number> {
           ON CONFLICT (id) DO UPDATE SET
             title = excluded.title,
             location = excluded.location,
+            sector = excluded.sector,
             summary = COALESCE(excluded.summary, jobs.summary),
             last_date = COALESCE(excluded.last_date, jobs.last_date),
             tags = excluded.tags,

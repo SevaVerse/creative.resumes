@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | SecureCV",
   },
   description:
-    `Build a professional resume for free with SecureCV's AI-powered resume builder. AI text rewrite, ${TEMPLATE_COUNT} pro templates including fresher-friendly Campus and ATS Classic, a free ATS checker, instant PDF export with no paywall, and a daily board of entry-level govt and private jobs. No tracking, no ads — privacy-first by design.`,
+    `Build a professional resume for free with SecureCV's AI-powered resume builder. AI text rewrite, ${TEMPLATE_COUNT} pro templates including fresher-friendly Campus and ATS Classic, a free ATS checker, instant PDF export with no paywall, and a daily board of entry-level govt and private jobs. No sign-up, no ads — privacy-first by design.`,
   applicationName: "SecureCV",
   authors: [{ name: "Seva" }],
   creator: "Seva",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     url: "/",
     title: "SecureCV — Free AI Resume Builder | Privacy-First",
     description:
-      `Build a standout resume for free with AI rewrite, a free ATS checker, carbon footprint estimates, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No tracking, no ads, no paywall at download.`,
+      `Build a standout resume for free with AI rewrite, a free ATS checker, carbon footprint estimates, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up, no ads, no paywall at download.`,
     siteName: "SecureCV",
     locale: "en_US",
     images: [
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SecureCV — Free AI Resume Builder | Privacy-First",
     description:
-      `Build a standout resume for free with AI rewrite, a free ATS checker, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No tracking, no ads.`,
+      `Build a standout resume for free with AI rewrite, a free ATS checker, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up, no ads.`,
     images: ["/og-image.png"],
     creator: "@sevadeveer",
   },

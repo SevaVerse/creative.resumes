@@ -13,7 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
   const id = (await params).file.replace(/\.png$/, "");
   const job = await loadJob(id);
   if (!job) {
-    return renderOgCard({ eyebrow: "Fresher jobs", title: "Latest fresher jobs in India", subtitle: "Government and private openings, refreshed monthly." });
+    return renderOgCard({ eyebrow: "Fresher jobs", title: "Latest fresher jobs in India", subtitle: "Government and private openings, refreshed daily." });
   }
   const lastDate = shortDate(job.last_date);
   const government = job.sector === "government";

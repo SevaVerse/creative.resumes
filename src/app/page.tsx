@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import HomeBuilder from "@/components/HomeBuilder";
 import JobsFaq from "@/components/jobs/JobsFaq";
@@ -5,6 +6,14 @@ import { TEMPLATE_LIST } from "@/components/templates/registry";
 import { RESUME_FORMATS } from "@/data/resumeFormats";
 import { faqJsonLd, jsonLd, type FaqItem } from "@/lib/jobs/seo";
 import { TEMPLATE_COUNT } from "@/lib/site";
+
+// Aimed at searches for "secure resume". Every claim here must stay true: PDFs are rendered on the
+// server and the site counts page views, so the snippet promises local drafts, not "no data leaves".
+export const metadata: Metadata = {
+  title: { absolute: "Secure Resume Builder, Free and Private | SecureCV" },
+  description: `Make a secure resume in minutes, free. No sign-up, no ads, no paywall. Drafts stay in your browser unless you save them. ${TEMPLATE_COUNT} templates, ATS checker, PDF download.`,
+  alternates: { canonical: "/" },
+};
 
 const TEMPLATE_NAMES = TEMPLATE_LIST.map((t) => t.label.replace(/ \(.*\)$/, ""));
 

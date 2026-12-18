@@ -107,7 +107,7 @@ export default function Post() {
       </ul>
       <p>
         Once your resume is ready, browse the <Link href="/jobs">fresher jobs board</Link> for entry-level government and
-        private openings, refreshed every month.
+        private openings, refreshed every day.
       </p>
     </BlogPostLayout>
   );

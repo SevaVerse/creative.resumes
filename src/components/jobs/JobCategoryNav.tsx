@@ -1,8 +1,12 @@
 import Link from "next/link";
-import { JOB_CATEGORIES } from "@/lib/jobs/seo";
+import { JOB_CATEGORIES, THIN_LISTING_COUNT } from "@/lib/jobs/seo";
 
-/** Crawlable links between the /jobs landing pages (internal linking for SEO). */
+/**
+ * Crawlable links between the /jobs landing pages (internal linking for SEO). With counts, categories
+ * with only a few listings are left out (the current page always stays).
+ */
 export default function JobCategoryNav({ current, counts }: { current?: string; counts?: Record<string, number> }) {
+  const categories = JOB_CATEGORIES.filter((c) => !counts || c.slug === current || (counts[c.slug] ?? 0) >= THIN_LISTING_COUNT);
   return (
     <nav aria-label="Browse fresher jobs by category" className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Browse fresher jobs by category and city</h2>
@@ -16,7 +20,7 @@ export default function JobCategoryNav({ current, counts }: { current?: string; 
             All fresher jobs
           </Link>
         </li>
-        {JOB_CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <li key={c.slug}>
             <Link
               href={`/jobs/${c.slug}/`}
