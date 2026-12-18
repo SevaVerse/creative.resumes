@@ -9,7 +9,8 @@ const isProd = process.env.NODE_ENV === 'production';
 // Content Security Policy
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js-agent.newrelic.com https://challenges.cloudflare.com https://*.cloudflare.com", // Next.js + New Relic + Turnstile
+  // 'unsafe-eval' is only needed by React's dev tooling, so production builds leave it out.
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://js-agent.newrelic.com https://challenges.cloudflare.com https://*.cloudflare.com`, // Next.js + New Relic + Turnstile
   "style-src 'self' 'unsafe-inline' https://challenges.cloudflare.com", // Tailwind + Turnstile styles
   "img-src 'self' data: blob: https: https://challenges.cloudflare.com", // OAuth avatars + Turnstile
   "font-src 'self' data:",

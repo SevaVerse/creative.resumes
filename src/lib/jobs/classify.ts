@@ -40,6 +40,34 @@ const INDIA_LOCATION = /\b(?:india|bengaluru|bangalore|mumbai|delhi|new delhi|nc
 // Location words that don't name a country; a "remote" posting made only of these is open to India.
 const UNRESTRICTED_REMOTE = /\b(?:remote|anywhere|worldwide|global|work from home|wfh|apac|asia(?: pacific)?|hybrid)\b/gi;
 
+// Job ads that say outright they want experienced people, even when a source tags them "fresher".
+const NOT_ENTRY_PHRASES = /\bnot an? (?:entry[\s-]?level|fresher)\b|\bfreshers? (?:need|should) not apply\b|\bno freshers\b/i;
+// "3+ years of experience", "2-4 yrs relevant experience", "up to 2 years of experience" (the last is fine).
+const YEARS_OF_EXPERIENCE = /(up\s*to\s+|upto\s+|max(?:imum)?\s+)?(?:(\d{1,2})\s*(?:-|–|to)\s*)?(\d{1,2})\s*\+?\s*(?:years?|yrs?)\.?\s+(?:of\s+)?(?:relevant\s+|professional\s+|work\s+|industry\s+|hands[\s-]on\s+)?(?:experience|exp)\b/gi;
+// "Experience: 2-4 years", "Experience required: 3+ yrs".
+const EXPERIENCE_LABEL = /\bexp(?:erience)?(?:\s+(?:required|needed))?\s*[:\-–]\s*(?:minimum\s+|min\.?\s+)?(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?(?:years?|yrs?)\b/gi;
+// "minimum 2 years", "at least 3 years" (ages such as "minimum 18 years" are above the cap below).
+const MINIMUM_YEARS = /\b(?:minimum|min\.?|at\s*least|atleast)\s+(?:of\s+)?(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/gi;
+
+const isExperiencedMinimum = (years: number) => years >= 2 && years <= 15;
+
+/** True when a job's description asks for two or more years of experience or says it is not entry level. */
+export function requiresExperience(text: string): boolean {
+  if (!text) return false;
+  if (NOT_ENTRY_PHRASES.test(text)) return true;
+  for (const m of text.matchAll(YEARS_OF_EXPERIENCE)) {
+    if (m[1]) continue; // "up to N years" is a ceiling, not a requirement
+    if (isExperiencedMinimum(Number(m[2] ?? m[3]))) return true;
+  }
+  for (const m of text.matchAll(EXPERIENCE_LABEL)) {
+    if (isExperiencedMinimum(Number(m[1]))) return true;
+  }
+  for (const m of text.matchAll(MINIMUM_YEARS)) {
+    if (isExperiencedMinimum(Number(m[1]))) return true;
+  }
+  return false;
+}
+
 export function looksSenior(text: string): boolean {
   // Some ATS titles use underscores as separators ("IN_RBAI_Senior Engineer"), which hide words from \b.
   const normalized = text.replace(/_/g, " ");
@@ -49,6 +77,8 @@ export function looksSenior(text: string): boolean {
 export function isEntryLevel(job: RawJob, sector: JobSector): boolean {
   const title = job.title || "";
   if (looksSenior(title)) return false;
+  // Applies to trusted sources too: a "fresher" search can still return ads that want experience.
+  if (requiresExperience(job.summary ?? "")) return false;
   if (job.trustedEntryLevel) return true;
   const haystack = `${title} ${job.employmentType ?? ""} ${job.summary ?? ""}`;
   if (ENTRY_SIGNALS.some((re) => re.test(haystack))) return true;
