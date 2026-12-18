@@ -4,27 +4,53 @@ import React, { useEffect, useRef, useState } from "react";
 /**
  * Renders children at a fixed "paper" width and scales them down to fit the container.
  * Used for live editor preview and template gallery thumbnails.
+ * With `lazy`, children mount only once the preview nears the viewport, so a gallery of
+ * full resume templates doesn't lay out every page at once on phones. `lazy` needs `maxHeight`,
+ * which sizes the placeholder and avoids layout shift.
  */
 export default function ScaledPreview({
   children,
   paperWidth = 860,
   maxHeight,
   className = "",
+  lazy = false,
 }: {
   children: React.ReactNode;
   paperWidth?: number;
   maxHeight?: number;
   className?: string;
+  lazy?: boolean;
 }) {
   const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
   const [height, setHeight] = useState(0);
+  const [mounted, setMounted] = useState(!lazy);
+
+  useEffect(() => {
+    if (mounted) return;
+    const outer = outerRef.current;
+    if (!outer || typeof IntersectionObserver === "undefined") {
+      setMounted(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setMounted(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    io.observe(outer);
+    return () => io.disconnect();
+  }, [mounted]);
 
   useEffect(() => {
     const outer = outerRef.current;
     const inner = innerRef.current;
-    if (!outer || !inner) return;
+    if (!mounted || !outer || !inner) return;
     const update = () => {
       const s = Math.min(1, outer.clientWidth / paperWidth);
       setScale(s);
@@ -35,7 +61,18 @@ export default function ScaledPreview({
     ro.observe(outer);
     ro.observe(inner);
     return () => ro.disconnect();
-  }, [paperWidth]);
+  }, [paperWidth, mounted]);
+
+  if (!mounted) {
+    return (
+      <div
+        ref={outerRef}
+        aria-hidden="true"
+        className={`relative w-full overflow-hidden bg-white dark:bg-neutral-900 ${className}`}
+        style={{ height: maxHeight ?? 320 }}
+      />
+    );
+  }
 
   return (
     <div

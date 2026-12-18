@@ -40,7 +40,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title: `${category.title} (${when})`,
     description,
-    keywords: category.keywords,
     alternates: { canonical: path },
     // An empty listing page is thin content: keep it out of the index until jobs appear.
     robots: count > 0 ? undefined : { index: false, follow: true },

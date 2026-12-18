@@ -8,12 +8,11 @@ import { ogImageMeta } from "@/lib/ogImage";
 
 const title = "Free ATS Resume Checker — Score & Job Description Keyword Match";
 const description =
-  "Check your resume's ATS score for free. Paste your resume and a job description to see missing keywords, section gaps and weak bullets. Runs in your browser — no sign-up, nothing uploaded.";
+  "Check your resume's ATS score for free. Upload or paste your resume and a job description to see missing keywords, section gaps and weak bullets. Runs in your browser — no sign-up, nothing uploaded.";
 
 export const metadata: Metadata = {
   title,
   description,
-  keywords: ["ATS checker", "ATS resume checker", "ATS score", "resume keyword match", "resume scanner", "free ATS checker", "job description keyword match"],
   alternates: { canonical: "/ats-checker/" },
   openGraph: { title, description, url: "/ats-checker/", type: "website", images: ogImageMeta("/og/ats.png", "Free ATS resume checker") },
   twitter: { card: "summary_large_image", title, description, images: ["/og/ats.png"] },
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 const FAQ: FaqItem[] = [
   { q: "What is an ATS?", a: "An applicant tracking system is software companies use to collect and filter applications. It reads your resume as text, looks for standard sections and matches keywords from the job description before a recruiter sees it." },
   { q: "How is the score calculated?", a: "Four checks: keyword match against the job description (35%), standard sections and contact details (25%), impact language such as action verbs and numbers (25%), and readability such as length and parser-unfriendly symbols (15%). Without a job description the other three are re-weighted." },
-  { q: "Is my resume uploaded?", a: "No. The checker runs entirely in your browser. Your text is never sent to a server or stored." },
+  { q: "Is my resume uploaded?", a: "No. The checker runs entirely in your browser. When you pick a PDF or Word file, it is read on your device; the file and its text are never sent to a server or stored." },
   { q: "Is this the same as a real ATS?", a: "No tool can reproduce every vendor's ATS. This is a transparent, rule-based estimate of the things most ATS software and recruiters look for. Use it to find gaps, not as a guarantee." },
   { q: "What is a good ATS score?", a: "Aim for 75 or more, with most high-priority keywords matched. Only add keywords for skills you actually have — interviews will test them." },
 ];

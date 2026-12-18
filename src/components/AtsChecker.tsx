@@ -1,8 +1,9 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import Link from "next/link";
 import ShareButtons from "@/components/ShareButtons";
 import { analyzeResume, type AtsResult, type Severity } from "@/lib/ats/analyze";
+import { RESUME_FILE_ACCEPT, ResumeFileError, readResumeFile } from "@/lib/ats/readResumeFile";
 
 const SEVERITY_STYLE: Record<Severity, string> = {
   high: "border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-900/20 dark:text-red-100",
@@ -35,6 +36,36 @@ export default function AtsChecker() {
   const [job, setJob] = useState("");
   const [result, setResult] = useState<AtsResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [fileState, setFileState] = useState<{ status: "idle" | "reading" | "done" | "error"; message: string }>({ status: "idle", message: "" });
+  const [dragging, setDragging] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const loadFile = async (file: File | undefined) => {
+    if (!file) return;
+    setFileState({ status: "reading", message: `Reading ${file.name}…` });
+    try {
+      const text = await readResumeFile(file);
+      setResume(text);
+      setResult(null);
+      setFileState({ status: "done", message: `Loaded ${file.name}. Check the text below, then run the check.` });
+    } catch (e) {
+      const message = e instanceof ResumeFileError ? e.message : "We couldn't read that file. Please paste the text instead.";
+      setFileState({ status: "error", message });
+    }
+  };
+
+  const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    void loadFile(e.target.files?.[0]);
+    // Let the same file be picked again after an edit.
+    e.target.value = "";
+  };
+
+  const onDrop = (e: DragEvent<HTMLTextAreaElement>) => {
+    if (!e.dataTransfer.files.length) return;
+    e.preventDefault();
+    setDragging(false);
+    void loadFile(e.dataTransfer.files[0]);
+  };
 
   const missing = useMemo(() => result?.keywords.filter((k) => !k.inResume) ?? [], [result]);
   const matched = useMemo(() => result?.keywords.filter((k) => k.inResume) ?? [], [result]);
@@ -57,16 +88,36 @@ export default function AtsChecker() {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <label className="flex flex-col gap-2">
-          <span className="font-semibold text-gray-900 dark:text-white">1. Paste your resume text</span>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="ats-resume" className="font-semibold text-gray-900 dark:text-white">1. Upload or paste your resume</label>
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              disabled={fileState.status === "reading"}
+              className="px-3 py-1.5 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-300 dark:border-blue-400 text-sm font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/40 disabled:opacity-50"
+            >
+              {fileState.status === "reading" ? "Reading…" : "Upload PDF or DOCX"}
+            </button>
+            <input ref={fileInput} type="file" accept={RESUME_FILE_ACCEPT} onChange={onFileChange} className="sr-only" tabIndex={-1} aria-hidden="true" />
+          </div>
           <textarea
+            id="ats-resume"
             value={resume}
             onChange={(e) => setResume(e.target.value)}
+            onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
             rows={14}
-            placeholder="Open your resume PDF or Word file, select all (Ctrl+A), copy and paste it here."
-            className="w-full rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-3 text-sm text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-400 outline-none"
+            placeholder="Upload your resume PDF or Word file, drop it here, or paste the text."
+            className={`w-full rounded-lg border bg-white dark:bg-neutral-900 p-3 text-sm text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-400 outline-none ${dragging ? "border-blue-500 ring-2 ring-blue-300" : "border-gray-300 dark:border-neutral-700"}`}
           />
-        </label>
+          {fileState.message && (
+            <p role="status" className={`text-xs ${fileState.status === "error" ? "text-red-700 dark:text-red-300" : "text-gray-600 dark:text-gray-400"}`}>
+              {fileState.message}
+            </p>
+          )}
+        </div>
         <label className="flex flex-col gap-2">
           <span className="font-semibold text-gray-900 dark:text-white">2. Paste the job description <span className="font-normal text-gray-500">(optional, recommended)</span></span>
           <textarea
@@ -88,8 +139,8 @@ export default function AtsChecker() {
           Check my resume
         </button>
         <span className="text-xs text-gray-500 dark:text-gray-400">
-          🔒 Runs in your browser. Your resume is not uploaded or stored.
-          {tooShort && resume.length > 0 ? " Paste at least 30 words." : ""}
+          🔒 Runs in your browser. Files are read on your device and never uploaded or stored.
+          {tooShort && resume.length > 0 ? " Add at least 30 words." : ""}
         </span>
       </div>
 

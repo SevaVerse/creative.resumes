@@ -7,6 +7,7 @@ import { getBaseUrl } from "@/utils/baseUrl";
 import { Analytics } from "@vercel/analytics/react";
 import { AuthProvider } from "@/components/AuthProvider";
 import { LoginButton } from "@/components/LoginButton";
+import { MobileMenu } from "@/components/MobileMenu";
 import { TEMPLATE_COUNT } from "@/lib/site";
 
 const geistSans = Geist({
@@ -29,39 +30,6 @@ export const metadata: Metadata = {
   },
   description:
     `Build a professional resume for free with SecureCV's AI-powered resume builder. AI text rewrite, ${TEMPLATE_COUNT} pro templates including fresher-friendly Campus and ATS Classic, a free ATS checker, instant PDF export with no paywall, and a monthly board of entry-level govt and private jobs. No tracking, no ads — privacy-first by design.`,
-  keywords: [
-    "resume builder",
-    "free resume builder",
-    "AI resume builder",
-    "AI resume writer",
-    "resume rewrite",
-    "professional resume templates",
-    "privacy-first resume",
-    "ATS checker",
-    "ATS resume checker",
-    "resume keyword match",
-    "free resume builder no paywall",
-    "resume format for freshers",
-    "carbon-friendly resume",
-    "eco-friendly resume",
-    "cv builder",
-    "free cv maker",
-    "ATS resume",
-    "ATS-friendly resume builder",
-    "PDF resume export",
-    "Onyx resume template",
-    "AwesomeCV resume template",
-    "Subtle Elegant resume template",
-    "Minimalist resume template",
-    "carbon score calculator resume",
-    "secure resume builder",
-    "no tracking resume",
-    "open source resume builder",
-    "fresher resume template",
-    "fresher jobs",
-    "entry level jobs India",
-    "government jobs for freshers",
-  ],
   applicationName: "SecureCV",
   authors: [{ name: "Seva" }],
   creator: "Seva",
@@ -185,10 +153,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="container mx-auto px-4 py-3 flex justify-between items-center gap-3">
               <Link href="/" className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent" aria-label="SecureCV — Home">SecureCV</Link>
               <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-4">
-                <Link href="/resume-templates/" className="hidden sm:inline whitespace-nowrap text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-300">Templates</Link>
+                <Link href="/resume-templates/" className="hidden min-[360px]:inline whitespace-nowrap text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-300">Templates</Link>
                 <Link href="/ats-checker/" className="whitespace-nowrap text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-300"><span className="sm:hidden">ATS</span><span className="hidden sm:inline">ATS Checker</span></Link>
                 <Link href="/jobs/" className="whitespace-nowrap text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-300"><span className="sm:hidden">Jobs</span><span className="hidden sm:inline">Fresher Jobs</span></Link>
-                <LoginButton />
+                <div className="hidden sm:block"><LoginButton /></div>
+                <MobileMenu />
               </nav>
             </div>
           </header>
