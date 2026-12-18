@@ -12,6 +12,7 @@ register("./lib/ts-hooks.mjs", import.meta.url);
 
 const { buildSources, runSource, toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
 const { getJobsConfig } = await import("../src/lib/jobs/config.ts");
+const { classifySector, isEntryLevel, isIndiaOrRemote, looksSenior } = await import("../src/lib/jobs/classify.ts");
 
 const cfg = getJobsConfig();
 const sources = buildSources();
@@ -27,6 +28,9 @@ for (const row of rows) {
 }
 const failed = results.filter((r) => r.error);
 const fetched = results.reduce((n, r) => n + r.jobs.length, 0);
+// Postings open to India that are not senior but match no entry-level signal: where to look when tuning the rules.
+const inIndia = results.flatMap((r) => r.jobs).filter((j) => classifySector(j) === "government" || isIndiaOrRemote(j.location));
+const nearMisses = inIndia.filter((j) => !looksSenior(j.title || "") && !isEntryLevel(j, classifySector(j)));
 
 const lines = [
   `## Jobs feed dry run`,
@@ -49,6 +53,12 @@ const lines = [
   `### Sample listings`,
   ``,
   ...rows.slice(0, 25).map((r) => `- ${r.title} · ${r.organization} · ${r.location ?? "location not given"} · ${r.posted_at?.slice(0, 10) ?? "no date"}`),
+  ``,
+  `### Near misses`,
+  ``,
+  `${inIndia.length} postings are open to India; ${nearMisses.length} of them are not senior but show no fresher signal. A sample:`,
+  ``,
+  ...nearMisses.slice(0, 40).map((j) => `- ${j.title} · ${j.organization} · ${j.location ?? "location not given"}`),
   ``,
 ];
 const report = lines.join("\n");

@@ -6,6 +6,7 @@ import JobCategoryNav from "@/components/jobs/JobCategoryNav";
 import JobsFaq from "@/components/jobs/JobsFaq";
 import OfficialPortals from "@/components/jobs/OfficialPortals";
 import JobAlertsCta from "@/components/jobs/JobAlertsCta";
+import RelatedJobs, { pickRelatedJobs } from "@/components/jobs/RelatedJobs";
 import { loadJobsData } from "@/lib/jobs/load";
 import {
   JOB_CATEGORIES,
@@ -15,6 +16,7 @@ import {
   itemListJsonLd,
   jsonLd,
   monthYear,
+  THIN_LISTING_COUNT,
 } from "@/lib/jobs/seo";
 import { getBaseUrl } from "@/utils/baseUrl";
 
@@ -33,10 +35,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const category = getJobCategory(slug);
   if (!category) return {};
   const { jobs, lastRun } = await loadJobsData();
-  const count = jobs.filter(category.match).length;
+  const own = jobs.filter(category.match);
+  const count = own.length;
   const when = monthYear(lastRun ? new Date(lastRun) : new Date());
   const path = `/jobs/${category.slug}/`;
-  const description = count > 0 ? `${count} openings · ${category.description}` : category.description;
+  const description = category.snippet
+    ? category.snippet(own)
+    : count > 0 ? `${count} openings · ${category.description}` : category.description;
   return {
     title: `${category.title} (${when})`,
     description,
@@ -65,6 +70,8 @@ export default async function JobCategoryPage({ params }: { params: Promise<Para
   const baseUrl = getBaseUrl();
   const path = `/jobs/${category.slug}/`;
   const when = monthYear(lastRun ? new Date(lastRun) : new Date());
+  // A page with only a few listings of its own also shows related ones.
+  const related = jobs.length < THIN_LISTING_COUNT ? pickRelatedJobs(jobs, allJobs) : [];
 
   const structured = [
     {
@@ -112,6 +119,8 @@ export default async function JobCategoryPage({ params }: { params: Promise<Para
         <JobCategoryNav current={category.slug} counts={counts} />
 
         <JobsBoard jobs={jobs} generatedAt={new Date().toISOString()} />
+
+        <RelatedJobs jobs={related} heading={jobs.length === 0 ? "Other fresher jobs open now" : "More fresher jobs open now"} />
 
         <OfficialPortals />
 

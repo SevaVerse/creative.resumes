@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { JobRow, JobSector } from "@/types/database";
+import { THIN_LISTING_COUNT } from "@/lib/jobs/seo";
 
 type SectorFilter = "all" | JobSector;
 const NEW_WINDOW_MS = 7 * 86_400_000;
@@ -38,7 +39,8 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
   const allTags = useMemo(() => {
     const freq = new Map<string, number>();
     for (const j of jobs) for (const t of j.tags) freq.set(t, (freq.get(t) || 0) + 1);
-    return [...freq.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t).slice(0, 10);
+    // A chip that leads to only a few listings isn't worth a tap.
+    return [...freq.entries()].filter(([, n]) => n >= THIN_LISTING_COUNT).sort((a, b) => b[1] - a[1]).map(([t]) => t).slice(0, 10);
   }, [jobs]);
 
   const visible = useMemo(() => {
@@ -57,15 +59,17 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
   const shown = visible.slice(0, limit);
   const remaining = visible.length - shown.length;
 
+  // "All" always shows; a sector tab shows when it has enough listings and differs from "All".
   const sectorTabs: { id: SectorFilter; label: string }[] = [
-    { id: "all", label: `All (${counts.all})` },
-    { id: "government", label: `Government (${counts.government})` },
-    { id: "private", label: `Private (${counts.private})` },
-  ];
+    { id: "all" as const, label: `All (${counts.all})` },
+    { id: "government" as const, label: `Government (${counts.government})` },
+    { id: "private" as const, label: `Private (${counts.private})` },
+  ].filter((t) => t.id === "all" || t.id === sector || (counts[t.id] >= THIN_LISTING_COUNT && counts[t.id] < counts.all));
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+        {sectorTabs.length > 1 ? (
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Sector">
           {sectorTabs.map((t) => (
             <button
@@ -83,6 +87,7 @@ export default function JobsBoard({ jobs, generatedAt }: { jobs: JobRow[]; gener
             </button>
           ))}
         </div>
+        ) : <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">{counts.all} {counts.all === 1 ? "job" : "jobs"}</p>}
         <input
           type="search"
           value={query}
