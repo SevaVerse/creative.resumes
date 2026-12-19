@@ -68,6 +68,11 @@ export const EMPLOYER_BOARDS: EmployerBoard[] = [
   { ats: "greenhouse", slug: "doordashindia", name: "DoorDash", verifiedAt: D },
   { ats: "greenhouse", slug: "anaplan", name: "Anaplan", verifiedAt: D },
   { ats: "greenhouse", slug: "agoda", name: "Agoda", verifiedAt: D },
+  { ats: "greenhouse", slug: "addepar1", name: "Addepar", verifiedAt: R },
+  { ats: "greenhouse", slug: "zinnia", name: "Zinnia", verifiedAt: R },
+  { ats: "greenhouse", slug: "devrev", name: "DevRev", verifiedAt: R },
+  { ats: "greenhouse", slug: "karya", name: "Karya", verifiedAt: R },
+  { ats: "greenhouse", slug: "enterpret", name: "Enterpret", verifiedAt: R },
 
   // Lever
   { ats: "lever", slug: "paytm", name: "Paytm", verifiedAt: V },
@@ -82,6 +87,9 @@ export const EMPLOYER_BOARDS: EmployerBoard[] = [
   { ats: "lever", slug: "acceldata", name: "Acceldata", verifiedAt: D },
   { ats: "lever", slug: "saviynt", name: "Saviynt", verifiedAt: D },
   { ats: "lever", slug: "thinkahead", name: "AHEAD", verifiedAt: D },
+  { ats: "lever", slug: "stable-money1", name: "Stable Money", verifiedAt: R },
+  { ats: "lever", slug: "fampay", name: "FamPay", verifiedAt: R },
+  { ats: "lever", slug: "Sprinto", name: "Sprinto", verifiedAt: R },
 
   // Ashby
   { ats: "ashby", slug: "sarvam", name: "Sarvam AI", verifiedAt: V },
@@ -102,15 +110,4 @@ export const EMPLOYER_BOARDS: EmployerBoard[] = [
   { ats: "smartrecruiters", slug: "Experian", name: "Experian", verifiedAt: V },
   { ats: "smartrecruiters", slug: "Continental", name: "Continental", verifiedAt: V },
   { ats: "smartrecruiters", slug: "Endava", name: "Endava", verifiedAt: V },
-
-  // CANDIDATES (pruned before merge)
-  { ats: "greenhouse", slug: "addepar1", name: "Addepar", verifiedAt: R },
-  { ats: "greenhouse", slug: "zinnia", name: "Zinnia", verifiedAt: R },
-  { ats: "greenhouse", slug: "karya", name: "Karya", verifiedAt: R },
-  { ats: "greenhouse", slug: "enterpret", name: "Enterpret", verifiedAt: R },
-  { ats: "greenhouse", slug: "devrev", name: "DevRev", verifiedAt: R },
-  { ats: "greenhouse", slug: "karat", name: "Karat", verifiedAt: R },
-  { ats: "lever", slug: "stable-money1", name: "Stable Money", verifiedAt: R },
-  { ats: "lever", slug: "fampay", name: "FamPay", verifiedAt: R },
-  { ats: "lever", slug: "Sprinto", name: "Sprinto", verifiedAt: R },
 ];
