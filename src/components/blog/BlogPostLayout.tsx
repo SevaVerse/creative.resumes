@@ -59,7 +59,7 @@ export default function BlogPostLayout({ slug, children }: { slug: string; child
         <aside className="mt-12 rounded-xl border border-blue-200 dark:border-blue-900 bg-blue-50/70 dark:bg-blue-950/30 p-6 text-center">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Build your resume for free</h2>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-            Fresher-friendly and ATS-safe templates, AI rewrite and instant PDF export. No ads, no trackers.
+            Fresher-friendly and ATS-safe templates, AI rewrite and instant PDF export. No ads, no ad trackers.
           </p>
           <Link
             href="/"

@@ -96,9 +96,9 @@ Smart Attendance System — Python, OpenCV, Flask
   },
   {
     slug: "bcom-fresher",
-    title: "B.Com Fresher Resume Format — Accounts & Finance Template",
+    title: "B.Com Fresher Resume Format (2026) — Free Template & Sample",
     h1: "Resume format for B.Com freshers",
-    description: "B.Com fresher resume format for accounts, finance, banking and audit roles: Tally, GST and Excel skills, articleship and internships, with a sample. Free template.",
+    description: "B.Com fresher resume format with a sample for accounts, finance, banking and audit roles: Tally, GST and Excel skills, internships and articleship. Free template, PDF download, no sign-up.",
     intro: "Accounts and finance recruiters look for accuracy and practical tools: Tally, GST returns, Excel and, increasingly, basic data skills. A B.Com resume should show you have used them, not just studied them.",
     sections: [
       { name: "Header", what: "Name, phone, email, city. LinkedIn is useful for finance roles." },

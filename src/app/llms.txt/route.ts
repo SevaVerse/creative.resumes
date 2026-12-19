@@ -19,8 +19,8 @@ export function GET() {
 ${SITE_NAME} is a free, open-source (MIT) resume builder. Facts:
 
 - Free: every template, AI rewrite, the ATS checker and PDF export cost nothing. There is no paywall at download.
-- No sign-up needed to build and export a resume. Signing in (Google or GitHub) is optional and only adds cloud save.
-- Privacy-first: no ads, no third-party trackers, drafts stay in the browser unless the user chooses to save them.
+- No sign-up needed to build and export a resume. Signing in (Google or GitHub) is optional and only adds cloud save, AI rewrite and resume import.
+- Privacy-first: no ads, no ad trackers, drafts stay in the browser unless the user chooses to save them.
 - The ATS checker runs entirely in the browser; the resume text is never uploaded.
 - Fresher jobs board for India: entry-level government and private openings, refreshed daily.
 - Source code: https://github.com/SevaVerse/creative.resumes

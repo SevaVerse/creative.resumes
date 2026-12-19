@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
   openGraph: {
     title: "SecureCV Blog — Resume Guides & Tips",
-    description: "Practical resume guides for freshers and professionals. No fluff, no tracking.",
+    description: "Practical resume guides for freshers and professionals. No fluff, no ads.",
     url: "/blog",
     type: "website",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "SecureCV Blog" }],
