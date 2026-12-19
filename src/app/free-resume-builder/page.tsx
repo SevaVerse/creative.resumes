@@ -23,7 +23,7 @@ const ROWS: { feature: string; here: string; typical: string }[] = [
   { feature: "Payment card", here: "Never asked", typical: "Often required to start a trial" },
   { feature: "Templates", here: `All ${TEMPLATE_COUNT} free`, typical: "Best designs often marked premium" },
   { feature: "Account", here: "Optional (only for cloud save, AI rewrite and import)", typical: "Usually required before you start" },
-  { feature: "Ads and trackers", here: "None", typical: "Common" },
+  { feature: "Ads and ad trackers", here: "None", typical: "Common" },
   { feature: "Source code", here: "Open source (MIT)", typical: "Closed" },
 ];
 

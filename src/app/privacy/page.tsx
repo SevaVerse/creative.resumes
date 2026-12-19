@@ -4,13 +4,13 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy & Transparency",
   description:
-    "SecureCV is privacy-first: no ads, no trackers, no persistent storage. Learn exactly what minimal data is processed during PDF export and AI features.",
+    "SecureCV is privacy-first: no ads, no ad trackers, no account needed. See what we process during PDF export and AI features, and what we count.",
   alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true },
   openGraph: {
     title: "Privacy & Transparency | SecureCV",
     description:
-      "Zero tracking, zero ads. See how SecureCV's privacy-first resume builder handles your data.",
+      "No ads, no ad trackers. See how SecureCV's privacy-first resume builder handles your data.",
     url: "/privacy",
     type: "article",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "SecureCV Privacy & Transparency" }],
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   twitter: {
     title: "Privacy & Transparency | SecureCV",
     description:
-      "No trackers. No ads. Your data stays in your browser — learn the details.",
+      "No ads, no ad trackers. Drafts stay in your browser unless you save them.",
     card: "summary",
   },
 };
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
             </h1>
           </div>
           <p className="text-gray-600 dark:text-gray-300 text-lg">
-            Updated: November 3, 2026
+            Updated: December 19, 2026
           </p>
         </div>
 
@@ -92,11 +92,11 @@ export default function PrivacyPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-green-800 dark:text-green-200 mb-1">
-                    No Ads. No Trackers.
+                    No Ads. No Ad Trackers.
                   </h3>
                   <p className="text-green-700 dark:text-green-300 text-sm">
-                    We do not use third-party analytics beacons or advertising
-                    pixels.
+                    We use no advertising pixels. Visits are measured with Vercel
+                    Web Analytics, which counts page views without cookies.
                   </p>
                 </div>
               </div>
@@ -187,13 +187,13 @@ export default function PrivacyPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">
-                    Important: Your Data Stays Local
+                    Important: Your Resume Stays Local
                   </h3>
                   <p className="text-red-700 dark:text-red-300 text-sm leading-relaxed">
-                    <strong>By default, nothing leaves your browser.</strong> Your
-                    resume data, personal information, and work history remain
-                    entirely on your device. We designed this system to give you
-                    complete control over your data.
+                    <strong>By default, your resume stays in your browser.</strong>{" "}
+                    Your resume data, personal information and work history stay on
+                    your device unless you use one of the features listed below.
+                    Visits are counted as described under Usage Counts.
                   </p>
                 </div>
               </div>
@@ -224,7 +224,7 @@ export default function PrivacyPage() {
                   Retention
                 </span>
                 <span className="text-sm text-gray-600 dark:text-gray-400">
-                  Zero persistence—processed and immediately discarded
+                  Resume discarded once the PDF is made; only the template name is counted
                 </span>
               </div>
             </div>
@@ -234,7 +234,7 @@ export default function PrivacyPage() {
               <li><strong className="text-gray-800 dark:text-gray-200">AI rewrite</strong> (signed-in users): the text you choose to rewrite is sent to our AI provider, Groq, to generate the new wording. SecureCV does not store it.</li>
               <li><strong className="text-gray-800 dark:text-gray-200">Roast my resume:</strong> the pasted text is sent to Groq to write the roast and is not stored by SecureCV or written to our logs. The score is calculated in your browser, and sharing a roast shares only the score.</li>
               <li><strong className="text-gray-800 dark:text-gray-200">Resume import</strong> (signed-in users): the uploaded PDF or DOCX is read on our server and sent to Groq to extract your details. It is not stored.</li>
-              <li><strong className="text-gray-800 dark:text-gray-200">Cloud save</strong> (optional, signed-in users): saved resumes are stored in our database, visible only to your account, and deleted when you delete them.</li>
+              <li><strong className="text-gray-800 dark:text-gray-200">Cloud save</strong> (optional, signed-in users): saved resumes are stored in our database, visible only to your account, and deleted when you delete them. After you save a resume, later edits to it are saved automatically about 30 seconds after you stop typing.</li>
               <li><strong className="text-gray-800 dark:text-gray-200">Share links</strong> (optional, signed-in users): off until you create one for a saved resume. Anyone with the link can see that resume until it expires (7, 30 or 90 days) or you turn it off. Email and phone are hidden and search engines are told not to list it unless you choose otherwise.</li>
             </ul>
           </section>
@@ -261,7 +261,8 @@ export default function PrivacyPage() {
             </p>
             <div className="bg-indigo-50/50 dark:bg-indigo-900/30 p-4 rounded-xl border border-indigo-200/50 dark:border-indigo-800/50">
               <p className="text-indigo-800 dark:text-indigo-200 text-sm">
-                <strong>Privacy Note:</strong> We only store your name, email and avatar URL from the OAuth provider.
+                <strong>Privacy Note:</strong> From the OAuth provider we only store your name, email and avatar URL.
+                While you&apos;re signed in, the usage counts below are linked to your account.
                 Every saved-resume request is checked server-side against your signed-in account—only you can access your saved resumes.
               </p>
             </div>
@@ -280,19 +281,29 @@ export default function PrivacyPage() {
                 </svg>
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Anonymous Metrics
+                Usage Counts
               </h2>
             </div>
             <p className="text-gray-700 dark:text-gray-300 mb-4">
               We keep{" "}
-              <strong className="text-teal-600 dark:text-teal-400">anonymous counts</strong>
-              {" "}of page hits and resume downloads, shown via{" "}
+              <strong className="text-teal-600 dark:text-teal-400">counts</strong>
+              {" "}of visits to the resume builder and resume downloads, shown via{" "}
               <code className="bg-gray-100 dark:bg-neutral-700 px-2 py-1 rounded text-sm">
                 /api/metrics
               </code>
-              . A page hit is counted at most once per visitor every 30 minutes, and a
+              . A visit is counted at most once per visitor every 30 minutes, and a
               download is counted when a PDF is actually generated (only the template
-              name is recorded).
+              name is recorded). We also record when you save or load a resume in the
+              cloud. These records are anonymous when you&apos;re signed out. When
+              you&apos;re signed in, visits, saves and loads are linked to your account.
+              Downloads are never linked to an account.
+            </p>
+            <p className="text-gray-700 dark:text-gray-300 mb-4">
+              Separately, Vercel Web Analytics, from our hosting provider, counts page
+              views across the site without cookies. With each view it records the page
+              address, the referring site, a rough location (country and city), and your
+              browser, operating system and device type. It never sees what you type
+              into your resume.
             </p>
             <div className="bg-teal-50/50 dark:bg-teal-900/30 p-4 rounded-xl border border-teal-200/50 dark:border-teal-800/50">
               <p className="text-teal-800 dark:text-teal-200 text-sm">
@@ -335,8 +346,24 @@ export default function PrivacyPage() {
                     sessionStorage
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    One-time key per tab to prevent double-counting page hits in
-                    development mode.
+                    One key per tab, so a visit to the resume builder is counted
+                    only once.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 p-4 bg-gray-50/50 dark:bg-neutral-800/50 rounded-lg border border-gray-200/50 dark:border-neutral-700/50">
+                <div className="w-5 h-5 bg-blue-500/20 text-blue-600 dark:bg-blue-900/50 dark:text-blue-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 border border-blue-300/50 dark:border-blue-800/50">
+                  <span className="text-xs font-bold">L</span>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-1">
+                    localStorage
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400 text-sm">
+                    Your resume draft while you&apos;re signed out, kept on this device
+                    until you clear it or save it to your account, plus two small flags
+                    that remember whether you closed the welcome tour and the support
+                    message.
                   </p>
                 </div>
               </div>
@@ -359,7 +386,8 @@ export default function PrivacyPage() {
                     No Tracking Cookies
                   </h3>
                   <p className="text-green-700 dark:text-green-300 text-sm">
-                    We do not set marketing or analytics cookies.
+                    We do not set marketing or analytics cookies. The only cookies
+                    are the ones that keep you signed in, set when you use sign-in.
                   </p>
                 </div>
               </div>

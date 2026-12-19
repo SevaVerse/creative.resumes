@@ -480,7 +480,11 @@ export function jobPostingJsonLd(job: JobRow, baseUrl: string) {
     identifier: { "@type": "PropertyValue", name: "SecureCV", value: job.id },
     url: `${baseUrl}${jobDetailPath(job.id)}`,
     directApply: false,
-    experienceRequirements: { "@type": "OccupationalExperienceRequirements", monthsOfExperience: 0 },
+    // Only claim "no experience needed" when the listing itself says so. Some kept roles ask for up to
+    // two years, which Google would otherwise show under no-experience searches.
+    ...(saysNoExperience(job)
+      ? { experienceRequirements: { "@type": "OccupationalExperienceRequirements", monthsOfExperience: 0 } }
+      : {}),
     ...(isRemote
       ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } }
       : {}),
@@ -497,6 +501,14 @@ export function jobPostingJsonLd(job: JobRow, baseUrl: string) {
         }
       : {}),
   };
+}
+
+const NO_EXPERIENCE_SIGNAL =
+  /\b(?:freshers?|intern(?:ship)?s?|trainees?|apprentices?(?:hip)?|new grads?|graduate (?:engineer|trainee)s?|campus hir(?:e|ing)|no (?:prior )?experience|0\s*(?:-|–|to)\s*\d{1,2}\s*(?:years?|yrs?))\b/i;
+
+/** True when the title, type, tags or summary say the role needs no prior experience. */
+export function saysNoExperience(job: Pick<JobRow, "title" | "employment_type" | "summary" | "tags">): boolean {
+  return NO_EXPERIENCE_SIGNAL.test([job.title, job.employment_type ?? "", job.summary ?? "", ...job.tags].join(" "));
 }
 
 function escapeHtml(s: string): string {

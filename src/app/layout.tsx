@@ -120,7 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 "Gamified score and badge guidance",
                 "Carbon footprint estimate (g CO2e per printed page) per template",
                 "One-click PDF export via headless Chrome",
-                "Privacy-first — no tracking, no ads",
+                "Privacy-first — no ads, no ad trackers",
                 "Import from existing PDF/DOCX resume",
               ],
               creator: {

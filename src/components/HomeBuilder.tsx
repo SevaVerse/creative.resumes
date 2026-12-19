@@ -133,7 +133,7 @@ const DOWNLOADS_SHOW_THRESHOLD = 100
 // Future-proof features list for the homepage tile (easy to extend)
 type Feature = { id: string; title: string; description: string; icon?: string }
 const FEATURES: Feature[] = [
-  { id: "privacy", title: "Privacy‑first", description: "No ads or trackers. Your data stays yours, and PDFs are generated on demand and never stored.", icon: "🔒" },
+  { id: "privacy", title: "Privacy‑first", description: "No ads or ad trackers. Your data stays yours, and PDFs are generated on demand and never stored.", icon: "🔒" },
   { id: "free", title: "Forever Free", description: "All core features at no cost—no trials, no paywalls.", icon: "🆓" },
   {
     id: "templates",

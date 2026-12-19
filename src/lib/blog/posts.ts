@@ -79,9 +79,9 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "privacy-first-resume-builder",
     title: "Privacy-First Open Source Resume Builder — Build for Free with AI",
     description:
-      "How SecureCV builds resumes without trackers: structured editing, clean templates, AI rewrite and real PDF output.",
+      "How SecureCV builds resumes without ads or ad trackers: structured editing, clean templates, AI rewrite and real PDF output.",
     published: "2025-06-01",
-    updated: "2026-11-05",
+    updated: "2026-12-19",
     readingMinutes: 4,
     keywords: ["privacy-first resume builder", "open source resume builder", "free AI resume builder"],
   },

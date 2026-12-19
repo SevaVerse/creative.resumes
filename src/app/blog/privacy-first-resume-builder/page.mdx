@@ -3,11 +3,11 @@ import { TEMPLATE_COUNT } from '@/lib/site';
 
 export const metadata = {
   title: "Privacy-First Open Source Resume Builder — Build for Free with AI",
-  description: `Build a professional resume with AI-powered text rewrite, ${TEMPLATE_COUNT} pro templates, a free ATS checker, carbon footprint estimates, and instant PDF export. No tracking, no accounts required — privacy-first and open source.`,
+  description: `Build a professional resume with AI-powered text rewrite, ${TEMPLATE_COUNT} pro templates, a free ATS checker, carbon footprint estimates, and instant PDF export. No ads, no account required — privacy-first and open source.`,
   alternates: { canonical: "/blog/privacy-first-resume-builder" },
   openGraph: {
     title: "Privacy-First Open Source Resume Builder — Build for Free with AI",
-    description: `Build a professional resume with AI rewrite, ${TEMPLATE_COUNT} pro templates, carbon footprint estimates, and instant PDF export. No tracking, no ads.`,
+    description: `Build a professional resume with AI rewrite, ${TEMPLATE_COUNT} pro templates, carbon footprint estimates, and instant PDF export. No ads, no ad trackers.`,
     url: "/blog/privacy-first-resume-builder",
     type: "article",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "SecureCV — Privacy-First Resume Builder" }],
@@ -15,14 +15,14 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Privacy-First Open Source Resume Builder",
-    description: `Build a professional resume with AI rewrite, ${TEMPLATE_COUNT} templates, and instant PDF. No tracking.`,
+    description: `Build a professional resume with AI rewrite, ${TEMPLATE_COUNT} templates, and instant PDF. No ads.`,
     images: ["/og-image.png"],
   },
 };
 
 # Privacy‑First Open Source Resume Builder
 
-> Structured editing, clean templates, real PDF output—without trackers.
+> Structured editing, clean templates, real PDF output—without ads or ad trackers.
 
 ## Quick Glance
 - {TEMPLATE_COUNT} Pro Templates (Campus, ATS Classic, Developer, Nordic, Executive, Modern, Aurora, Timeline, Horizon, Minimalist, Onyx, AwesomeCV, Subtle Elegant) — [browse them all](/resume-templates/)
@@ -33,7 +33,7 @@ export const metadata = {
 - Carbon Footprint Estimate (g CO₂e per printed page)
 - PDF Export via Headless Chrome
 - Import from existing PDF/DOCX
-- No tracking: close tab, session ends
+- Drafts stay in your browser unless you sign in and save them
 
 [Browse templates](/resume-templates/) · [Check your ATS score](/ats-checker/) · [Fresher jobs](/jobs/)
 
@@ -48,13 +48,12 @@ export const metadata = {
 5. Streams back A4 PDF
 
 ## Security Layers
-- In-memory rate limiting (login + export)
+- Rate limits on PDF export, AI tools and resume import
 - Security headers via middleware (CSP, frame, referrer, COOP/COEP, HSTS prod)
-- Ephemeral session model (no stored user record)
+- Optional sign-in: only your name, email and avatar are stored, plus resumes you choose to save
 
 ## Roadmap Highlights
 - Turnstile / hCaptcha option
-- Persistent metrics backend
 - Drag & drop reordering
 - Offline mode exploration
 
