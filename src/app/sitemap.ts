@@ -78,7 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...RESUME_FORMATS.map((f) => ({
       url: `${baseUrl}/resume-format/${f.slug}/`,
-      lastModified: new Date("2026-11-05"),
+      lastModified: new Date(f.updated ?? "2026-11-05"),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

@@ -112,6 +112,14 @@ export default async function JobCategoryPage({ params }: { params: Promise<Para
               All fresher jobs
             </Link>
           </div>
+          {category.guide && (
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              Applying soon?{" "}
+              <Link href={category.guide.href} className="text-blue-700 dark:text-blue-300 underline">
+                {category.guide.label}
+              </Link>
+            </p>
+          )}
         </header>
 
         <JobAlertsCta />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadJob } from "@/lib/jobs/load";
+import { getJobsConfig } from "@/lib/jobs/config";
 import {
   JOB_CATEGORIES,
   applyLinkLabel,
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const title = `${job.title} at ${job.organization}${where} — Fresher Job`;
   const description = jobDescription(job).slice(0, 300);
   const path = jobDetailPath(job.id);
+  const validThrough = jobValidThrough(job, getJobsConfig().maxAgeDays);
   return {
     title,
     description,
@@ -48,8 +50,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     // Per-job card rendered by /og/job/[file]/route.tsx.
     openGraph: { title, description, url: path, type: "website", images: ogImageMeta(`/og/job/${job.id}.png`, title) },
     twitter: { card: "summary_large_image", title, description, images: [`/og/job/${job.id}.png`] },
-    // Drop expired listings from search results promptly.
-    robots: { index: true, follow: true, unavailable_after: new Date(jobValidThrough(job)).toUTCString() },
+    // Drop expired listings from search results promptly (only when the expiry is known).
+    robots: { index: true, follow: true, ...(validThrough ? { unavailable_after: new Date(validThrough).toUTCString() } : {}) },
   };
 }
 
@@ -61,7 +63,7 @@ export default async function JobListingPage({ params }: { params: Promise<Param
   const baseUrl = getBaseUrl();
   const related = JOB_CATEGORIES.filter((c) => c.match(job)).slice(0, 4);
   const structured = [
-    jobPostingJsonLd(job, baseUrl),
+    jobPostingJsonLd(job, baseUrl, { maxAgeDays: getJobsConfig().maxAgeDays }),
     breadcrumbJsonLd(baseUrl, [
       { name: "Home", path: "/" },
       { name: "Fresher Jobs", path: "/jobs/" },

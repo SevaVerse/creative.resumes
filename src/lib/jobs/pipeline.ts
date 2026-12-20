@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { getJobsConfig, type BoardConfig } from "./config";
 import { classifySector, deriveTags, isEntryLevel, isIndiaOrRemote } from "./classify";
 import { isSafeHttpUrl, toIsoDate, truncate } from "./text";
+import { withPay } from "./pay";
 import { fetchAdzuna } from "./sources/adzuna";
 import { fetchAshbyBoard } from "./sources/ashby";
 import { fetchGreenhouseBoard } from "./sources/greenhouse";
@@ -138,7 +139,7 @@ export function toEntryLevelRows(raw: RawJob[], { maxAgeDays, now = new Date() }
       sector,
       source: job.source,
       url,
-      summary: job.summary ? truncate(job.summary, 300) : null,
+      summary: withPay(job.summary ? truncate(job.summary, 300) : null, job.pay),
       employment_type: job.employmentType || null,
       posted_at: postedAt,
       last_date: lastDate,

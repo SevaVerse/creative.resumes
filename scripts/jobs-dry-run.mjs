@@ -38,6 +38,8 @@ const lines = [
   `- Sources: ${sources.length} (${cfg.boards.length} employer boards), failed: ${failed.length}, took ${seconds}s`,
   `- Fetched: ${fetched} postings; would store: **${rows.length}** entry-level India listings ` +
     `(${rows.filter((r) => r.sector === "government").length} government, ${rows.filter((r) => r.sector === "private").length} private)`,
+  `- Pay published by the source: ${rows.filter((r) => r.summary?.startsWith("Pay: ")).length} of the listings that would be stored ` +
+    `(${results.flatMap((r) => r.jobs).filter((j) => j.pay).length} of all fetched postings)`,
   `- Rules: max age ${cfg.maxAgeDays} days, removed ${cfg.retentionDays} days after leaving their source`,
   ``,
   `| Source | Fetched | Kept | Error |`,
@@ -52,7 +54,7 @@ const lines = [
   ``,
   `### Sample listings`,
   ``,
-  ...rows.slice(0, 25).map((r) => `- ${r.title} · ${r.organization} · ${r.location ?? "location not given"} · ${r.posted_at?.slice(0, 10) ?? "no date"}`),
+  ...rows.slice(0, 25).map((r) => `- ${r.title} · ${r.organization} · ${r.location ?? "location not given"} · ${r.posted_at?.slice(0, 10) ?? "no date"}${r.summary?.startsWith("Pay: ") ? ` · ${r.summary.split(". ")[0]}` : ""}`),
   ``,
   `### Near misses`,
   ``,
