@@ -1,4 +1,5 @@
 import type { JobRow } from "@/types/database";
+import { formatPay, parsePay, stripPay } from "./pay";
 
 // SEO helpers for the /jobs pages: crawlable category landing pages and
 // schema.org JobPosting markup so listings are eligible for Google for Jobs.
@@ -19,6 +20,8 @@ export type JobCategory = {
   match: (job: JobRow) => boolean;
   /** Search snippet built from the page's own listings; falls back to "N openings · description". */
   snippet?: (jobs: JobRow[]) => string;
+  /** A resume guide that fits this page's openings, linked under the intro. */
+  guide?: { href: string; label: string };
 };
 
 /**
@@ -32,6 +35,19 @@ const hasTag = (tag: string) => (j: JobRow) => j.tags.includes(tag);
 const inCity = (re: RegExp) => (j: JobRow) => re.test(j.location ?? "");
 /** Eligibility is usually stated in the title or summary ("10th pass", "ITI", "any graduate"). */
 const needsQualification = (re: RegExp) => (j: JobRow) => re.test(`${j.title} ${j.summary ?? ""}`);
+
+/** City page snippet: "12 fresher jobs in Pune today, at Acme, Globex and more. …" from the page's own listings. */
+const citySnippet = (city: string) => (jobs: JobRow[]): string => {
+  const counts = new Map<string, number>();
+  for (const j of jobs) {
+    if (/not disclosed/i.test(j.organization)) continue;
+    counts.set(j.organization, (counts.get(j.organization) ?? 0) + 1);
+  }
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([org]) => org);
+  const head = jobs.length > 0 ? `${jobs.length} fresher ${jobs.length === 1 ? "job" : "jobs"} in ${city} today` : `Fresher jobs in ${city}`;
+  const at = top.length > 0 ? `, at ${top.join(", ")}${counts.size > top.length ? " and more" : ""}` : "";
+  return `${head}${at}. Entry-level roles and internships from career pages and job boards, updated daily.`;
+};
 
 export const JOB_CATEGORIES: JobCategory[] = [
   {
@@ -87,6 +103,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
       const count = jobs.length > 0 ? `${jobs.length} internships` : "Internships";
       return `${count} for 2nd, 3rd and final year BTech and college students in India${remote > 0 ? `, ${remote} of them remote` : ""}. Updated daily. Apply free, no sign-up.`;
     },
+    guide: { href: "/resume-format/internship/", label: "Internship resume format with BTech samples" },
   },
   {
     slug: "apprenticeships",
@@ -244,66 +261,96 @@ export const JOB_CATEGORIES: JobCategory[] = [
     label: "Bangalore",
     title: "Fresher Jobs in Bangalore (Bengaluru) — Entry-Level Openings",
     h1: "Fresher jobs in Bangalore",
-    description: "Latest fresher and entry-level jobs and internships in Bangalore (Bengaluru), refreshed daily.",
-    intro: "Entry-level openings located in Bengaluru, India's largest tech hiring hub.",
+    description: "Fresher jobs in Bangalore (Bengaluru): entry-level software, data and operations roles and internships from company career pages, refreshed daily.",
+    intro:
+      "Bengaluru is India's largest tech hiring hub, and most entry-level openings here are software, data, support and operations roles at product companies, startups and global capability centres around Whitefield, Electronic City and the Outer Ring Road. Every opening below is located in Bengaluru and is pulled from company career pages and job boards each morning; listings that leave the employer's board drop off within a few days.",
     keywords: ["fresher jobs in Bangalore", "jobs in Bengaluru for freshers", "Bangalore internships"],
-    faq: [],
+    faq: [
+      { q: "How do freshers get a job in Bangalore?", a: "Apply directly on company career pages soon after a role is posted, keep a one-page resume with two or three strong projects, and keep a GitHub or portfolio link up to date. Many Bengaluru employers hire through off-campus drives and referrals as well as campus placements." },
+      { q: "Should I put Bengaluru on my resume if I live elsewhere?", a: "Put your current city, and add “Open to relocating to Bengaluru” in your header or objective. Recruiters filter by location, and saying you can relocate keeps you in the shortlist." },
+    ],
     match: inCity(/bengaluru|bangalore/i),
+    snippet: citySnippet("Bangalore"),
   },
   {
     slug: "hyderabad",
     label: "Hyderabad",
     title: "Fresher Jobs in Hyderabad — Entry-Level Openings",
     h1: "Fresher jobs in Hyderabad",
-    description: "Latest fresher and entry-level jobs and internships in Hyderabad, refreshed daily.",
-    intro: "Entry-level openings located in Hyderabad.",
-    keywords: ["fresher jobs in Hyderabad", "Hyderabad jobs for freshers"],
-    faq: [],
+    description: "Fresher jobs in Hyderabad: entry-level IT, data, operations and life sciences roles and internships from company career pages, refreshed daily.",
+    intro:
+      "Hyderabad's hiring is concentrated in HITEC City, Gachibowli and the Financial District, where many global companies run large engineering and operations centres, and freshers with a science background also find roles in pharma and life sciences around Genome Valley. Every opening below is located in Hyderabad, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
+    keywords: ["fresher jobs in Hyderabad", "Hyderabad jobs for freshers", "Hyderabad internships"],
+    faq: [
+      { q: "Which kinds of fresher jobs are common in Hyderabad?", a: "Software and data roles at technology companies and global capability centres, process and operations roles at shared-service centres, and lab, quality and regulatory roles in pharma and life sciences." },
+      { q: "What should a Hyderabad fresher resume highlight?", a: "For tech roles, your stack and projects; for operations roles, communication, Excel and any internship; for pharma roles, your lab techniques and instruments. Keep it to one page and tailor the top third to the role." },
+    ],
     match: inCity(/hyderabad/i),
+    snippet: citySnippet("Hyderabad"),
   },
   {
     slug: "pune",
     label: "Pune",
     title: "Fresher Jobs in Pune — Entry-Level Openings",
     h1: "Fresher jobs in Pune",
-    description: "Latest fresher and entry-level jobs and internships in Pune, refreshed daily.",
-    intro: "Entry-level openings located in Pune.",
-    keywords: ["fresher jobs in Pune", "Pune jobs for freshers"],
-    faq: [],
+    description: "Fresher jobs in Pune: entry-level IT, engineering and manufacturing roles and internships from company career pages, refreshed daily.",
+    intro:
+      "Pune combines large IT parks in Hinjewadi, Kharadi and Magarpatta with automotive and manufacturing employers around Chakan and Pimpri-Chinchwad, so freshers from both computer science and core engineering branches find openings here. Every opening below is located in Pune, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
+    keywords: ["fresher jobs in Pune", "Pune jobs for freshers", "Pune internships"],
+    faq: [
+      { q: "Can mechanical or electrical freshers find jobs in Pune?", a: "Yes. Pune's automotive and manufacturing belt hires graduate engineer trainees and diploma holders, alongside the IT roles. Put your branch, final-year project and any industrial training near the top of your resume." },
+      { q: "Is an internship in Pune worth it before a full-time job?", a: "Often yes: many Pune employers convert interns to full-time roles, and an internship line gives you concrete work to talk about in interviews." },
+    ],
     match: inCity(/pune/i),
+    snippet: citySnippet("Pune"),
   },
   {
     slug: "chennai",
     label: "Chennai",
     title: "Fresher Jobs in Chennai — Entry-Level Openings",
     h1: "Fresher jobs in Chennai",
-    description: "Latest fresher and entry-level jobs and internships in Chennai, refreshed daily.",
-    intro: "Entry-level openings located in Chennai.",
-    keywords: ["fresher jobs in Chennai", "Chennai jobs for freshers"],
-    faq: [],
+    description: "Fresher jobs in Chennai: entry-level software, SaaS, automotive and electronics roles and internships from company career pages, refreshed daily.",
+    intro:
+      "Chennai's IT corridor along the Old Mahabalipuram Road (OMR) is home to software and SaaS companies, while the automotive and electronics plants around Sriperumbudur and Oragadam hire core engineering freshers. Every opening below is located in Chennai, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
+    keywords: ["fresher jobs in Chennai", "Chennai jobs for freshers", "Chennai internships"],
+    faq: [
+      { q: "Do Chennai employers hire non-IT freshers?", a: "Yes. Manufacturing, automotive and electronics companies hire engineering trainees and diploma holders, and banks and service companies hire graduates for operations and support roles." },
+      { q: "Does knowing Tamil help for jobs in Chennai?", a: "For customer-facing and field roles it can help, and you can list it under Languages. Most software and corporate roles work in English." },
+    ],
     match: inCity(/chennai/i),
+    snippet: citySnippet("Chennai"),
   },
   {
     slug: "mumbai",
     label: "Mumbai",
     title: "Fresher Jobs in Mumbai — Entry-Level Openings",
     h1: "Fresher jobs in Mumbai",
-    description: "Latest fresher and entry-level jobs and internships in Mumbai, refreshed daily.",
-    intro: "Entry-level openings located in Mumbai.",
-    keywords: ["fresher jobs in Mumbai", "Mumbai jobs for freshers"],
-    faq: [],
+    description: "Fresher jobs in Mumbai, Navi Mumbai and Thane: entry-level finance, fintech, tech and operations roles and internships, refreshed daily.",
+    intro:
+      "Mumbai is India's financial capital, so entry-level openings here lean towards banking, fintech, consulting, media and operations, with tech teams in Powai, Andheri, Bandra Kurla Complex, Navi Mumbai and Thane. Every opening below is located in the Mumbai region, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
+    keywords: ["fresher jobs in Mumbai", "Mumbai jobs for freshers", "Navi Mumbai fresher jobs", "Thane jobs for freshers"],
+    faq: [
+      { q: "Which fresher jobs are common in Mumbai?", a: "Banking and finance operations, fintech and software roles, analyst roles at consulting and research firms, and marketing or media roles. B.Com, BMS and BAF graduates have more options here than in most cities." },
+      { q: "What should a commerce fresher's resume show for Mumbai roles?", a: "Your degree and marks, any articleship or internship, and tools such as Excel, Tally and GST software. Our B.Com fresher resume format has a sample." },
+    ],
     match: inCity(/mumbai|navi mumbai|thane/i),
+    snippet: citySnippet("Mumbai"),
   },
   {
     slug: "delhi-ncr",
     label: "Delhi NCR",
     title: "Fresher Jobs in Delhi NCR — Delhi, Noida & Gurgaon",
     h1: "Fresher jobs in Delhi NCR",
-    description: "Latest fresher and entry-level jobs and internships in Delhi, Noida, Gurgaon (Gurugram) and the NCR, refreshed daily.",
-    intro: "Entry-level openings across Delhi, Noida, Gurugram and the wider National Capital Region.",
+    description: "Fresher jobs in Delhi NCR: entry-level roles and internships in Delhi, Noida, Gurgaon (Gurugram) and the wider NCR, refreshed daily.",
+    intro:
+      "Gurugram's Cyber City and Golf Course Road and Noida's IT sectors host consulting, e-commerce and technology companies, while Delhi itself is home to many central government offices and public sector headquarters. Every opening below is located in Delhi, Noida, Gurugram or elsewhere in the NCR, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
     keywords: ["fresher jobs in Delhi", "jobs in Noida for freshers", "Gurgaon fresher jobs", "Delhi NCR jobs"],
-    faq: [],
+    faq: [
+      { q: "Is it better to look for fresher jobs in Noida or Gurugram?", a: "Both have large tech and services employers. Gurugram leans towards consulting, e-commerce and corporate offices; Noida towards IT services and product companies. Apply to both if you can commute across the NCR." },
+      { q: "Where are central government jobs in Delhi announced?", a: "On the recruiting body's official website and in the Employment News. Government listings on this page link to the official notice." },
+    ],
     match: inCity(/delhi|ncr|noida|gurgaon|gurugram|ghaziabad|faridabad/i),
+    snippet: citySnippet("Delhi NCR"),
   },
   // Eligibility-based pages: how most people search for government jobs. Bare "SSC" is avoided
   // because it usually means the Staff Selection Commission, not the Class X exam.
@@ -442,44 +489,121 @@ function schemaEmploymentType(job: JobRow): string[] {
 }
 
 /**
- * Listing expiry: the stated last date, otherwise the next monthly refresh (1st of the
- * month, see vercel.json), which prunes listings the sources no longer return.
+ * Listing expiry: the stated last date; otherwise the date the daily refresh removes the listing for age
+ * (first posted more than `maxAgeDays` ago, see pruneJobs). A listing with neither date has no known
+ * expiry, so none is claimed. Listings that leave their source earlier are removed sooner and 404.
  */
-export function jobValidThrough(job: JobRow): string {
-  if (job.last_date) return job.last_date;
-  const seen = new Date(job.last_seen_at);
-  return new Date(Date.UTC(seen.getUTCFullYear(), seen.getUTCMonth() + 1, 1, 2, 0, 0)).toISOString();
+export function jobValidThrough(job: Pick<JobRow, "last_date" | "posted_at">, maxAgeDays: number): string | null {
+  // A date-only last date stays open through that day (same UTC-day rule as listActiveJobs/pruneJobs).
+  if (job.last_date) return /T00:00:00(\.000)?Z$/.test(job.last_date) ? `${job.last_date.slice(0, 10)}T23:59:59Z` : job.last_date;
+  if (!job.posted_at) return null;
+  const posted = new Date(job.posted_at);
+  if (Number.isNaN(posted.getTime())) return null;
+  return new Date(posted.getTime() + maxAgeDays * 86_400_000).toISOString();
 }
 
 export function jobDescription(job: JobRow): string {
   const sector = job.sector === "government" ? "government" : "private sector";
+  const pay = parsePay(job.summary);
   const parts = [
     `${job.organization} is hiring for the ${sector} role of ${job.title}${job.location ? ` in ${job.location}` : ""}.`,
     "This opening is listed as suitable for freshers and entry-level candidates.",
-    job.summary ?? "",
+    pay ? formatPay(pay).replace(/^Pay:/, "Pay as published by the employer or job board:") : "",
+    stripPay(job.summary) ?? "",
     job.last_date ? `Last date to apply: ${job.last_date.slice(0, 10)}.` : "",
     "Read the full details and apply on the official website.",
   ];
   return parts.filter(Boolean).join(" ");
 }
 
+// Region for the cities most listings name, so Google gets locality + region + country.
+const CITY_REGIONS: [RegExp, string, string][] = [
+  [/\b(bengaluru|bangalore)\b/i, "Bengaluru", "Karnataka"],
+  [/\bhyderabad\b/i, "Hyderabad", "Telangana"],
+  [/\bpune\b/i, "Pune", "Maharashtra"],
+  [/\bnavi mumbai\b/i, "Navi Mumbai", "Maharashtra"],
+  [/\bthane\b/i, "Thane", "Maharashtra"],
+  [/\bmumbai\b/i, "Mumbai", "Maharashtra"],
+  [/\bchennai\b/i, "Chennai", "Tamil Nadu"],
+  [/\b(gurugram|gurgaon)\b/i, "Gurugram", "Haryana"],
+  [/\bnoida\b/i, "Noida", "Uttar Pradesh"],
+  [/\bnew delhi\b|\bdelhi\b/i, "New Delhi", "Delhi"],
+  [/\bkolkata\b/i, "Kolkata", "West Bengal"],
+  [/\bahmedabad\b/i, "Ahmedabad", "Gujarat"],
+  [/\bjaipur\b/i, "Jaipur", "Rajasthan"],
+  [/\b(kochi|cochin)\b/i, "Kochi", "Kerala"],
+  [/\b(thiruvananthapuram|trivandrum)\b/i, "Thiruvananthapuram", "Kerala"],
+  [/\bcoimbatore\b/i, "Coimbatore", "Tamil Nadu"],
+  [/\bchandigarh\b/i, "Chandigarh", "Chandigarh"],
+  [/\bindore\b/i, "Indore", "Madhya Pradesh"],
+];
+
+type PostalAddress = { addressLocality?: string; addressRegion?: string; addressCountry: string };
+
+/**
+ * Postal addresses for a listing's location text ("Bengaluru, Karnataka, India", "Pune / Hyderabad").
+ * Remote parts are left to jobLocationType; unknown text is kept as the locality, as before.
+ */
+export function jobAddresses(location: string | null): PostalAddress[] {
+  const parts = (location ?? "")
+    .split(/\s*(?:[;/|•]|\bor\b|\band\b|&)\s*/i)
+    .map((p) =>
+      p
+        .replace(/\([^)]*\)/g, " ")
+        .replace(/\b(?:remote|hybrid|on-?site|work from home|wfh)\b/gi, " ")
+        .replace(/^[\s,\-–]+|[\s,\-–]+$/g, "")
+        .trim(),
+    )
+    .filter((p) => p && !/^(india|in)$/i.test(p));
+  const seen = new Set<string>();
+  const out: PostalAddress[] = [];
+  for (const part of parts) {
+    const known = CITY_REGIONS.find(([re]) => re.test(part));
+    const [first, second] = part.split(",").map((x) => x.trim());
+    const locality = known ? known[1] : first;
+    const region = known ? known[2] : second && !/^india$/i.test(second) ? second : undefined;
+    if (!locality || /^india$/i.test(locality) || seen.has(locality.toLowerCase())) continue;
+    seen.add(locality.toLowerCase());
+    out.push({ addressLocality: locality, ...(region ? { addressRegion: region } : {}), addressCountry: "IN" });
+    if (out.length === 5) break;
+  }
+  return out;
+}
+
 /** schema.org JobPosting for Google for Jobs. Only used on the job's own detail page. */
-export function jobPostingJsonLd(job: JobRow, baseUrl: string) {
+export function jobPostingJsonLd(job: JobRow, baseUrl: string, options: { maxAgeDays: number }) {
   const location = job.location ?? "";
   const isRemote = /\bremote\b|work from home|\bwfh\b/i.test(`${location} ${job.title}`);
-  const onsite = location && !/^remote$/i.test(location.trim());
+  const addresses = jobAddresses(job.location);
+  const validThrough = jobValidThrough(job, options.maxAgeDays);
+  const pay = parsePay(job.summary);
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
     description: `<p>${escapeHtml(jobDescription(job))}</p>`,
     datePosted: job.posted_at ?? job.first_seen_at,
-    validThrough: jobValidThrough(job),
+    ...(validThrough ? { validThrough } : {}),
     employmentType: schemaEmploymentType(job),
+    // No employer logos or websites are collected, so only the name is given.
     hiringOrganization: { "@type": "Organization", name: job.organization },
     identifier: { "@type": "PropertyValue", name: "SecureCV", value: job.id },
     url: `${baseUrl}${jobDetailPath(job.id)}`,
     directApply: false,
+    // Only pay that the source itself published (see pay.ts); nothing is estimated.
+    ...(pay
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: pay.currency,
+            value: {
+              "@type": "QuantitativeValue",
+              ...(pay.min === pay.max ? { value: pay.min } : { minValue: pay.min, maxValue: pay.max }),
+              unitText: pay.unit,
+            },
+          },
+        }
+      : {}),
     // Only claim "no experience needed" when the listing itself says so. Some kept roles ask for up to
     // two years, which Google would otherwise show under no-experience searches.
     ...(saysNoExperience(job)
@@ -488,16 +612,12 @@ export function jobPostingJsonLd(job: JobRow, baseUrl: string) {
     ...(isRemote
       ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } }
       : {}),
-    ...(onsite || !isRemote
+    ...(addresses.length > 0 || !isRemote
       ? {
-          jobLocation: {
+          jobLocation: (addresses.length > 0 ? addresses : [{ addressCountry: "IN" }]).map((address) => ({
             "@type": "Place",
-            address: {
-              "@type": "PostalAddress",
-              ...(onsite ? { addressLocality: location } : {}),
-              addressCountry: "IN",
-            },
-          },
+            address: { "@type": "PostalAddress", ...address },
+          })),
         }
       : {}),
   };

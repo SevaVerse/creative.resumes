@@ -65,6 +65,16 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
             <Link href={`/?template=${f.template}`} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
               Start with the {tpl.label} template — free →
             </Link>
+            {f.downloads && f.downloads.length > 0 && (
+              <a href="#download" className="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold">
+                Download the free format ↓
+              </a>
+            )}
+            {f.headerLink && (
+              <Link href={f.headerLink.href} className="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold">
+                {f.headerLink.label} →
+              </Link>
+            )}
             <Link href="/ats-checker/" className="px-5 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-800 dark:text-gray-200 font-semibold">
               Check an existing resume
             </Link>
@@ -87,9 +97,50 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Sample</h2>
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{f.sampleTitle ?? "Sample"}</h2>
           <pre className="whitespace-pre-wrap break-words p-4 rounded-lg bg-gray-50 dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-sm text-gray-800 dark:text-gray-200 font-mono">{f.sample}</pre>
         </section>
+
+        {f.downloads && f.downloads.length > 0 && (
+          <section id="download" className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Free download</h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {f.downloads.map((d) => (
+                <li key={d.href} className="flex flex-col gap-2 p-4 rounded-lg border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70">
+                  <a href={d.href} download className="font-semibold text-blue-700 dark:text-blue-300 underline">
+                    {d.label} ↓
+                  </a>
+                  <p className="text-sm text-gray-700 dark:text-gray-300">{d.note}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Free, no sign-up. Files are downloaded straight from this site.</p>
+          </section>
+        )}
+
+        {f.samples?.map((sm) => (
+          <section key={sm.title} className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">{sm.title}</h2>
+            <pre className="whitespace-pre-wrap break-words p-4 rounded-lg bg-gray-50 dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 text-sm text-gray-800 dark:text-gray-200 font-mono">{sm.text}</pre>
+          </section>
+        ))}
+        {f.samples && f.samples.length > 0 && (
+          <p className="-mt-5 text-xs text-gray-500 dark:text-gray-400">All names, colleges, companies and contact details in these samples are fictional.</p>
+        )}
+
+        {f.guide?.map((g) => (
+          <section key={g.heading} className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">{g.heading}</h2>
+            {g.paragraphs?.map((para) => (
+              <p key={para.slice(0, 40)} className="text-gray-700 dark:text-gray-300 max-w-3xl">{para}</p>
+            ))}
+            {g.bullets && (
+              <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 max-w-3xl">
+                {g.bullets.map((b) => <li key={b.slice(0, 40)}>{b}</li>)}
+              </ul>
+            )}
+          </section>
+        ))}
 
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Common mistakes</h2>
@@ -117,6 +168,19 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
         </section>
 
         <JobsFaq items={f.faq} />
+
+        {f.related && f.related.length > 0 && (
+          <section className="flex flex-col gap-2">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Next steps</h2>
+            <ul className="flex flex-col gap-1.5">
+              {f.related.map((r) => (
+                <li key={r.href} className="text-gray-700 dark:text-gray-300">
+                  <Link href={r.href} className="text-blue-700 dark:text-blue-300 underline font-medium">{r.label}</Link> — {r.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">More resume formats</h2>

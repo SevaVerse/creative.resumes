@@ -1,4 +1,5 @@
 import type { JobSector } from "@/types/database";
+import type { Pay } from "./pay";
 
 /** A job as returned by a source adapter, before classification and storage. */
 export type RawJob = {
@@ -13,6 +14,8 @@ export type RawJob = {
   employmentType?: string | null;
   postedAt?: string | null;
   lastDate?: string | null;
+  /** Pay range from the source's structured fields (never a predicted or estimated figure). */
+  pay?: Pay | null;
   /** Set when the source itself is known to be government/private. */
   sector?: JobSector;
   /** Skip the entry-level keyword check (e.g. a feed that is already fresher-only). */
