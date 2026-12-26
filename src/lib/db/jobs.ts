@@ -17,6 +17,8 @@ function toJob(row: Row): JobRow {
     title: String(row.title),
     organization: String(row.organization),
     location: s(row.location),
+    street_address: s(row.street_address),
+    postal_code: s(row.postal_code),
     sector: row.sector === "government" ? "government" : "private",
     source: String(row.source),
     url: String(row.url),
@@ -39,19 +41,22 @@ export async function upsertJobs(jobs: JobUpsert[]): Promise<number> {
   const now = nowIso();
   const before = await db.execute("SELECT COUNT(*) AS n FROM jobs");
   const statements: InStatement[] = jobs.map((j) => ({
-    sql: `INSERT INTO jobs (id, title, organization, location, sector, source, url, summary, employment_type,
-                            posted_at, last_date, tags, first_seen_at, last_seen_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    sql: `INSERT INTO jobs (id, title, organization, location, street_address, postal_code, sector, source, url, summary,
+                            employment_type, posted_at, last_date, tags, first_seen_at, last_seen_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT (id) DO UPDATE SET
             title = excluded.title,
             location = excluded.location,
+            street_address = excluded.street_address,
+            postal_code = excluded.postal_code,
             sector = excluded.sector,
             summary = COALESCE(excluded.summary, jobs.summary),
             last_date = COALESCE(excluded.last_date, jobs.last_date),
             tags = excluded.tags,
             last_seen_at = excluded.last_seen_at`,
     args: [
-      j.id, j.title, j.organization, j.location, j.sector, j.source, j.url, j.summary, j.employment_type,
+      j.id, j.title, j.organization, j.location, j.street_address, j.postal_code, j.sector, j.source, j.url, j.summary,
+      j.employment_type,
       j.posted_at, j.last_date, JSON.stringify(j.tags), now, now,
     ],
   }));

@@ -536,9 +536,34 @@ const CITY_REGIONS: [RegExp, string, string][] = [
   [/\bcoimbatore\b/i, "Coimbatore", "Tamil Nadu"],
   [/\bchandigarh\b/i, "Chandigarh", "Chandigarh"],
   [/\bindore\b/i, "Indore", "Madhya Pradesh"],
+  [/\bbhopal\b/i, "Bhopal", "Madhya Pradesh"],
+  [/\bnagpur\b/i, "Nagpur", "Maharashtra"],
+  [/\bnashik\b/i, "Nashik", "Maharashtra"],
+  [/\b(vadodara|baroda)\b/i, "Vadodara", "Gujarat"],
+  [/\bsurat\b/i, "Surat", "Gujarat"],
+  [/\bgandhinagar\b/i, "Gandhinagar", "Gujarat"],
+  [/\blucknow\b/i, "Lucknow", "Uttar Pradesh"],
+  [/\b(mysuru|mysore)\b/i, "Mysuru", "Karnataka"],
+  [/\b(mangaluru|mangalore)\b/i, "Mangaluru", "Karnataka"],
+  [/\bmadurai\b/i, "Madurai", "Tamil Nadu"],
+  [/\b(visakhapatnam|vizag)\b/i, "Visakhapatnam", "Andhra Pradesh"],
+  [/\bvijayawada\b/i, "Vijayawada", "Andhra Pradesh"],
+  [/\bbhubaneswar\b/i, "Bhubaneswar", "Odisha"],
+  [/\bguwahati\b/i, "Guwahati", "Assam"],
+  [/\bpatna\b/i, "Patna", "Bihar"],
+  [/\branchi\b/i, "Ranchi", "Jharkhand"],
+  [/\bdehradun\b/i, "Dehradun", "Uttarakhand"],
+  [/\bmohali\b/i, "Mohali", "Punjab"],
+  [/\bgoa\b/i, "Goa", "Goa"],
 ];
 
-type PostalAddress = { addressLocality?: string; addressRegion?: string; addressCountry: string };
+type PostalAddress = {
+  streetAddress?: string;
+  addressLocality?: string;
+  addressRegion?: string;
+  postalCode?: string;
+  addressCountry: string;
+};
 
 /**
  * Postal addresses for a listing's location text ("Bengaluru, Karnataka, India", "Pune / Hyderabad").
@@ -575,6 +600,13 @@ export function jobPostingJsonLd(job: JobRow, baseUrl: string, options: { maxAge
   const location = job.location ?? "";
   const isRemote = /\bremote\b|work from home|\bwfh\b/i.test(`${location} ${job.title}`);
   const addresses = jobAddresses(job.location);
+  // The board's street address and PIN code belong to its one office location, so they are only added
+  // when the listing names a single place. Listings without them keep Google's "missing" suggestion:
+  // nothing is filled in that the employer didn't publish.
+  if (addresses.length === 1) {
+    if (job.street_address) addresses[0] = { streetAddress: job.street_address, ...addresses[0] };
+    if (job.postal_code) addresses[0] = { ...addresses[0], postalCode: job.postal_code };
+  }
   const validThrough = jobValidThrough(job, options.maxAgeDays);
   const pay = parsePay(job.summary);
   return {

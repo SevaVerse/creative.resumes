@@ -16,15 +16,21 @@ type LeverPosting = {
   /** ISO 3166-1 alpha-2, e.g. "IN". */
   country?: string;
   categories?: { location?: string; commitment?: string; team?: string };
+  /** "on-site", "remote", "hybrid" or "unspecified". */
+  workplaceType?: string;
   /** Optional pay range the employer chose to publish. */
   salaryRange?: { currency?: string; interval?: string; min?: number; max?: number };
 };
 
-/** Lever locations are often a bare city ("Noida, UP"); name the country so the India filter can see it. */
+/**
+ * Lever locations are often a bare city ("Noida, UP"); name the country so the India filter can see it,
+ * and say "Remote" for a fully remote India role so it is marked up as remote work.
+ */
 function locationOf(p: LeverPosting): string | null {
   const loc = p.categories?.location?.trim() || null;
   if (p.country?.toUpperCase() !== "IN") return loc;
-  return loc && /india/i.test(loc) ? loc : [loc, "India"].filter(Boolean).join(", ");
+  const remote = p.workplaceType === "remote" && !(loc && /\bremote\b/i.test(loc)) ? "Remote" : null;
+  return [loc, remote, loc && /india/i.test(loc) ? null : "India"].filter(Boolean).join(", ");
 }
 
 export async function fetchLeverCompany(company: string, displayName?: string): Promise<RawJob[]> {

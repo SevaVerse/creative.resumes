@@ -8,6 +8,9 @@ export type RawJob = {
   organization: string;
   url: string;
   location?: string | null;
+  /** Street address and PIN code of the office, only when the board's API gives them (see address.ts). */
+  streetAddress?: string | null;
+  postalCode?: string | null;
   summary?: string | null;
   /** Fuller plain-text description, used only to classify the job (never stored or shown). */
   details?: string | null;

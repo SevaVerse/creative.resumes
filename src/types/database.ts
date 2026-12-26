@@ -37,6 +37,9 @@ export type JobRow = {
   title: string;
   organization: string;
   location: string | null;
+  /** Office street address and PIN code, only when the source board published them. */
+  street_address: string | null;
+  postal_code: string | null;
   sector: JobSector;
   source: string;
   url: string;

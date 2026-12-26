@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient as createWebClient, type Client } from "@libsql/client/web";
-import { SCHEMA_STATEMENTS } from "./schema";
+import { ADDED_COLUMNS, SCHEMA_STATEMENTS } from "./schema";
 import { logger } from "@/utils/logger";
 
 // Turso (libSQL) connection.
@@ -27,6 +27,18 @@ async function createDbClient(): Promise<Client> {
 
 async function ensureSchema(db: Client): Promise<void> {
   await db.batch(SCHEMA_STATEMENTS, "write");
+  for (const table of new Set(ADDED_COLUMNS.map((c) => c.table))) {
+    const info = await db.execute(`PRAGMA table_info(${table})`);
+    const have = new Set(info.rows.map((r) => String(r.name)));
+    for (const c of ADDED_COLUMNS.filter((a) => a.table === table && !have.has(a.column))) {
+      try {
+        await db.execute(`ALTER TABLE ${c.table} ADD COLUMN ${c.column} ${c.type}`);
+      } catch (error) {
+        // Another instance may have added it a moment ago.
+        if (!/duplicate column/i.test((error as Error).message)) throw error;
+      }
+    }
+  }
 }
 
 /** Returns a ready-to-use client; schema is created idempotently once per process. */
