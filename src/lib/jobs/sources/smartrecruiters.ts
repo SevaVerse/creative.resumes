@@ -1,5 +1,6 @@
 import { fetchWithTimeout } from "../http";
 import { toIsoDate } from "../text";
+import { cleanPostalCode, cleanStreetAddress } from "../address";
 import type { RawJob } from "../types";
 
 // Public SmartRecruiters postings: https://developers.smartrecruiters.com/docs/posting-api (no key required).
@@ -9,7 +10,11 @@ type SmartRecruitersPosting = {
   name: string;
   releasedDate?: string;
   company?: { identifier?: string; name?: string };
-  location?: { city?: string; remote?: boolean };
+  /**
+   * `address` and `postalCode` are not in the documented schema; some employers' postings carry them,
+   * so they are read only when present.
+   */
+  location?: { city?: string; region?: string; remote?: boolean; address?: string; postalCode?: string };
   typeOfEmployment?: { label?: string };
   experienceLevel?: { id?: string };
 };
@@ -39,6 +44,8 @@ export async function fetchSmartRecruitersCompany(company: string, displayName?:
         organization: displayName || company,
         url: `https://jobs.smartrecruiters.com/${encodeURIComponent(p.company?.identifier || company)}/${encodeURIComponent(p.id)}`,
         location: [city && titleCase(city), p.location?.remote ? "Remote" : null, "India"].filter(Boolean).join(", "),
+        streetAddress: cleanStreetAddress(p.location?.address, city, p.location?.region),
+        postalCode: cleanPostalCode(p.location?.postalCode),
         employmentType: internship ? "Internship" : (p.typeOfEmployment?.label ?? null),
         postedAt: toIsoDate(p.releasedDate),
         sector: "private",

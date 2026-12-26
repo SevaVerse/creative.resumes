@@ -57,6 +57,8 @@ export const SCHEMA_STATEMENTS: string[] = [
     title TEXT NOT NULL,
     organization TEXT NOT NULL,
     location TEXT,
+    street_address TEXT,
+    postal_code TEXT,
     sector TEXT NOT NULL CHECK (sector IN ('government', 'private')),
     source TEXT NOT NULL,
     url TEXT NOT NULL,
@@ -85,4 +87,13 @@ export const SCHEMA_STATEMENTS: string[] = [
     finished_at TEXT,
     stats TEXT
   )`,
+];
+
+/**
+ * Columns added to tables after they were first created. CREATE TABLE IF NOT EXISTS leaves an existing
+ * table as it is, so ensureSchema() adds each column that table_info doesn't list yet.
+ */
+export const ADDED_COLUMNS: { table: string; column: string; type: string }[] = [
+  { table: "jobs", column: "street_address", type: "TEXT" },
+  { table: "jobs", column: "postal_code", type: "TEXT" },
 ];

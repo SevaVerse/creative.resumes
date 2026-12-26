@@ -13,6 +13,7 @@ register("./lib/ts-hooks.mjs", import.meta.url);
 const { buildSources, runSources, toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
 const { getJobsConfig } = await import("../src/lib/jobs/config.ts");
 const { classifySector, isEntryLevel, isIndiaOrRemote, looksSenior } = await import("../src/lib/jobs/classify.ts");
+const { jobPostingJsonLd } = await import("../src/lib/jobs/seo.ts");
 
 const cfg = getJobsConfig();
 const sources = buildSources();
@@ -40,6 +41,10 @@ const lines = [
     `(${rows.filter((r) => r.sector === "government").length} government, ${rows.filter((r) => r.sector === "private").length} private)`,
   `- Pay published by the source: ${rows.filter((r) => r.summary?.startsWith("Pay: ")).length} of the listings that would be stored ` +
     `(${results.flatMap((r) => r.jobs).filter((j) => j.pay).length} of all fetched postings)`,
+  `- Office address published by the source: street ${rows.filter((r) => r.street_address).length}, PIN code ` +
+    `${rows.filter((r) => r.postal_code).length} of the listings that would be stored (of all fetched postings: street ` +
+    `${results.flatMap((r) => r.jobs).filter((j) => j.streetAddress).length}, PIN ${results.flatMap((r) => r.jobs).filter((j) => j.postalCode).length}); ` +
+    `remote: ${rows.filter((r) => /\bremote\b|work from home|\bwfh\b/i.test(`${r.location ?? ""} ${r.title}`)).length}`,
   `- Rules: max age ${cfg.maxAgeDays} days, removed ${cfg.retentionDays} days after leaving their source`,
   ``,
   `| Source | Fetched | Kept | Error |`,
@@ -56,6 +61,21 @@ const lines = [
   ``,
   ...rows.slice(0, 25).map((r) => `- ${r.title} · ${r.organization} · ${r.location ?? "location not given"} · ${r.posted_at?.slice(0, 10) ?? "no date"}${r.summary?.startsWith("Pay: ") ? ` · ${r.summary.split(". ")[0]}` : ""}`),
   ``,
+  `### JobPosting markup samples`,
+  ``,
+  `The schema.org markup a job page would carry for a listing with an office address, one with pay and a remote one (when any would be stored).`,
+  ``,
+  ...[
+    rows.find((r) => r.postal_code || r.street_address),
+    rows.find((r) => r.summary?.startsWith("Pay: ")),
+    rows.find((r) => /\bremote\b/i.test(r.location ?? "")),
+  ]
+    .filter((r, i, all) => r && all.indexOf(r) === i)
+    .flatMap((r) => {
+      const ld = jobPostingJsonLd({ ...r, first_seen_at: new Date().toISOString(), last_seen_at: new Date().toISOString() }, "https://www.securecv.co.in", { maxAgeDays: cfg.maxAgeDays });
+      const { description, ...rest } = ld;
+      return ["```json", JSON.stringify({ ...rest, description: `${description.slice(0, 80)}…` }, null, 2), "```", ""];
+    }),
   `### Near misses`,
   ``,
   `${inIndia.length} postings are open to India; ${nearMisses.length} of them are not senior but show no fresher signal. A sample:`,

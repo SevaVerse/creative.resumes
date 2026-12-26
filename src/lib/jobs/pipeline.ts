@@ -3,6 +3,7 @@ import { getJobsConfig, type BoardConfig } from "./config";
 import { classifySector, deriveTags, isEntryLevel, isIndiaOrRemote } from "./classify";
 import { isSafeHttpUrl, toIsoDate, truncate } from "./text";
 import { withPay } from "./pay";
+import { cleanPostalCode, cleanStreetAddress } from "./address";
 import { fetchAdzuna } from "./sources/adzuna";
 import { fetchAshbyBoard } from "./sources/ashby";
 import { fetchGreenhouseBoard } from "./sources/greenhouse";
@@ -136,6 +137,8 @@ export function toEntryLevelRows(raw: RawJob[], { maxAgeDays, now = new Date() }
       title: truncate(job.title.trim(), 300),
       organization: truncate(job.organization.trim() || "Not disclosed", 200),
       location: job.location ? truncate(job.location.trim(), 200) : null,
+      street_address: cleanStreetAddress(job.streetAddress),
+      postal_code: cleanPostalCode(job.postalCode),
       sector,
       source: job.source,
       url,
