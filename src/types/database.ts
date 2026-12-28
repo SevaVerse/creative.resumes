@@ -1,4 +1,5 @@
 // Row types for the libSQL (Turso) database. See src/lib/db/schema.ts.
+import { FUNNEL_STEPS } from "@/lib/funnel";
 import type { TemplateId } from "./resume";
 
 export type Resume = {
@@ -22,6 +23,7 @@ export const ANALYTICS_EVENT_TYPES = [
   "resume_save",
   "resume_load",
   "jobs_view",
+  ...FUNNEL_STEPS,
 ] as const;
 
 export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];

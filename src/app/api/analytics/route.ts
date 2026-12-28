@@ -4,6 +4,7 @@ import { insertAnalyticsEvent } from "@/lib/db/analytics";
 import { checkRateLimit } from "@/lib/db/rateLimits";
 import { isPlainObject, jsonError, readJsonBody } from "@/lib/api/http";
 import { isAnalyticsEventType } from "@/types/database";
+import { funnelMetadata, isFunnelStep } from "@/lib/funnel";
 import { createRateLimiter } from "@/utils/rateLimit";
 import { clientKey } from "@/utils/cors";
 import { logger } from "@/utils/logger";
@@ -52,7 +53,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await insertAnalyticsEvent(eventType, await getSessionUserId(), sanitizeMetadata(body.metadata));
+    if (isFunnelStep(eventType)) {
+      // Builder steps are never linked to an account, and hold only the landing page and device kind.
+      await insertAnalyticsEvent(eventType, null, funnelMetadata(isPlainObject(body.metadata) ? body.metadata : {}));
+    } else {
+      await insertAnalyticsEvent(eventType, await getSessionUserId(), sanitizeMetadata(body.metadata));
+    }
   } catch (error) {
     logger.warn("analytics.insert_failed", { error: (error as Error).message });
   }

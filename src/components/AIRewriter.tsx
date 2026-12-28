@@ -148,6 +148,7 @@ export function AIRewriter({ text, type, onRewrite, className = '', disabled = f
         
         <div className="flex gap-2 justify-end flex-wrap">
           <button
+            type="button"
             onClick={copyToClipboard}
             className="flex items-center gap-1 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-gray-700 dark:text-gray-200 text-sm rounded-lg transition-colors"
             title="Copy to clipboard"
@@ -155,6 +156,7 @@ export function AIRewriter({ text, type, onRewrite, className = '', disabled = f
             📋 Copy
           </button>
           <button
+            type="button"
             onClick={rejectSuggestion}
             className="flex items-center gap-1 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-gray-700 dark:text-gray-200 text-sm rounded-lg transition-colors"
           >
@@ -162,6 +164,7 @@ export function AIRewriter({ text, type, onRewrite, className = '', disabled = f
             Reject
           </button>
           <button
+            type="button"
             onClick={acceptSuggestion}
             className="flex items-center gap-1 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition-colors shadow-sm"
           >
@@ -178,6 +181,7 @@ export function AIRewriter({ text, type, onRewrite, className = '', disabled = f
     <div className={`inline-flex flex-col gap-2 ${className}`}>
       <div className="flex items-center gap-2 flex-wrap">
         <button
+          type="button"
           onClick={() => handleRewrite()}
           disabled={isLoading || !text?.trim() || disabled}
           className={`
@@ -209,6 +213,7 @@ export function AIRewriter({ text, type, onRewrite, className = '', disabled = f
         </button>
         
         <button
+          type="button"
           onClick={() => setShowOptions(!showOptions)}
           disabled={disabled}
           className="px-2 py-1.5 text-xs text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/30 rounded transition-colors"

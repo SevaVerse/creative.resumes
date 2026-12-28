@@ -206,7 +206,7 @@ export default function AtsChecker() {
           <div className="p-5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <p className="font-bold text-lg">Fix it in minutes with an ATS-safe template</p>
-              <p className="text-sm text-blue-50">Import your resume, rewrite bullets with AI and download a clean PDF. Free, no sign-up.</p>
+              <p className="text-sm text-blue-50">Build and download a clean PDF free, with no sign-up. A free sign-in adds resume import and AI rewrite.</p>
             </div>
             <div className="flex gap-2">
               <Link href="/?template=atsclassic" className="px-4 py-2 rounded-lg bg-white text-blue-700 font-semibold whitespace-nowrap">Open the builder →</Link>

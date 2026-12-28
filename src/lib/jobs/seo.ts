@@ -6,6 +6,8 @@ import { formatPay, parsePay, stripPay } from "./pay";
 
 export type FaqItem = { q: string; a: string };
 
+type CategoryCopy = { title: string; description: string; intro: string };
+
 export type JobCategory = {
   slug: string;
   /** Short label used in navigation and breadcrumbs. */
@@ -15,6 +17,11 @@ export type JobCategory = {
   h1: string;
   description: string;
   intro: string;
+  /**
+   * Copy that replaces the fields above while none of the page's own listings is a government job, so a
+   * page never promises vacancies it doesn't have. See categoryCopy.
+   */
+  noGovt?: Partial<CategoryCopy>;
   keywords: string[];
   faq: FaqItem[];
   match: (job: JobRow) => boolean;
@@ -59,10 +66,17 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Latest government jobs for freshers in India: central and state vacancies, PSU recruitment, banking, railways and defence notifications open to fresh graduates. Updated daily.",
     intro:
       "Sarkari naukri openings that fresh graduates, diploma holders and 10th/12th pass candidates can apply for — collected from official recruitment feeds and refreshed every day. Always confirm eligibility and the last date in the official notification.",
+    noGovt: {
+      title: "Government Jobs for Freshers: Where Vacancies Are Announced",
+      description:
+        "Where government jobs for freshers in India are announced: links to the official UPSC, SSC, IBPS and apprenticeship portals, and how to apply safely.",
+      intro:
+        "There are no government jobs on this board right now. The official portals below announce new vacancies first, so start there, and confirm eligibility and the last date in each notification.",
+    },
     keywords: ["government jobs for freshers", "sarkari naukri", "govt jobs 2026", "PSU recruitment freshers", "latest government vacancies"],
     faq: [
       { q: "Can freshers apply for government jobs?", a: "Yes. Most government recruitments (SSC, UPSC, IBPS, RRB, state PSCs and PSUs) select through exams and do not require prior work experience — only the stated education and age limits." },
-      { q: "Where are government vacancies announced first?", a: "On the official recruiting body's website and in the weekly Employment News. This page links to the official notice for every listing." },
+      { q: "Where are government vacancies announced first?", a: "On the official recruiting body's website and in the weekly Employment News. Any government job listed here links to its official notice." },
       { q: "Do I have to pay to apply?", a: "Only the official application fee stated in the notification, paid on the official portal. Never pay an agent or a third-party site for a government job." },
     ],
     match: (j) => j.sector === "government",
@@ -92,6 +106,12 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Latest internships in India for students and fresh graduates — engineering, data, business and government internships, including remote options. Updated daily.",
     intro:
       "Internships are the fastest way to get your first line of real experience on a resume. These openings come from company career pages and official programmes and are refreshed daily.",
+    noGovt: {
+      description:
+        "Latest internships in India for students and fresh graduates: engineering, data and business internships, including remote options. Updated daily.",
+      intro:
+        "Internships are the fastest way to get your first line of real experience on a resume. These openings come from company career pages and job boards and are refreshed daily.",
+    },
     keywords: ["internships for freshers", "internship in India", "remote internship", "paid internship", "summer internship 2026"],
     faq: [
       { q: "Can I get an internship after graduation?", a: "Yes. Many companies and government programmes accept recent graduates as interns, and internships often convert to full-time offers." },
@@ -114,6 +134,12 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Latest apprenticeship openings for graduates, diploma and ITI freshers in India, including PSU and NATS/NAPS apprentice recruitment. Updated daily.",
     intro:
       "Apprenticeships pay a stipend while you train on the job, and many PSUs give preference to former apprentices in later recruitment. Register on the official NATS or Apprenticeship India portal before applying.",
+    noGovt: {
+      description:
+        "Latest apprenticeship openings for graduates, diploma and ITI freshers in India, plus links to the official NATS and NAPS portals. Updated daily.",
+      intro:
+        "Apprenticeships pay a stipend while you train on the job. For apprenticeships at public sector companies, register on the official NATS or Apprenticeship India portal, which are linked below.",
+    },
     keywords: ["apprenticeship for freshers", "graduate apprentice", "diploma apprentice", "ITI apprentice", "NATS apprenticeship"],
     faq: [
       { q: "Who can apply for apprenticeships?", a: "Graduates and diploma holders apply through NATS; ITI and 10th/12th pass candidates apply through the Apprenticeship India (NAPS) portal. Eligibility is usually limited to recent pass-outs." },
@@ -130,6 +156,12 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Graduate trainee, engineering trainee and management trainee openings for freshers in India from PSUs and private companies. Refreshed daily.",
     intro:
       "Trainee programmes hire fresh graduates in batches and train them for a permanent role — a common entry route at PSUs, banks and large companies.",
+    noGovt: {
+      description:
+        "Graduate trainee, engineering trainee and management trainee openings for freshers at companies in India. Refreshed daily.",
+      intro:
+        "Trainee programmes hire fresh graduates in batches and train them for a permanent role, a common way into large companies.",
+    },
     keywords: ["graduate trainee jobs", "management trainee", "engineering trainee", "GET recruitment", "trainee jobs for freshers"],
     faq: [
       { q: "What is a graduate engineer trainee (GET)?", a: "A GET is a fresh engineering graduate hired on a training period (usually 1 year) before being absorbed as an engineer. PSUs often recruit GETs through GATE scores." },
@@ -160,6 +192,10 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Fresher software engineer, developer, SDE-1 and engineering trainee jobs in India — from product companies, startups and PSUs. Updated daily.",
     intro:
       "Entry-level roles for B.Tech, BE, BCA, MCA and diploma graduates: associate and junior developer jobs, SDE-1 openings and engineering trainee posts.",
+    noGovt: {
+      description:
+        "Fresher software engineer, developer, SDE-1 and engineering trainee jobs in India, from product companies and startups. Updated daily.",
+    },
     keywords: ["software engineer fresher jobs", "developer jobs for freshers", "SDE 1 jobs", "B.Tech fresher jobs", "IT jobs for freshers"],
     faq: [
       { q: "What should a fresher software engineer resume include?", a: "Education first, then projects with links, internships, technical skills grouped by category, and any competitive programming or hackathon results. Keep it to one page." },
@@ -190,6 +226,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Latest bank jobs for freshers: IBPS, SBI and RBI PO, clerk and specialist officer vacancies plus private banking trainee roles. Updated daily.",
     intro:
       "Banking recruitment for graduates — public sector bank exams (IBPS, SBI, RBI) and private bank trainee programmes. Exam notifications list exact eligibility and dates.",
+    noGovt: {
+      title: "Bank Jobs for Freshers: Private Banking & Trainee Roles",
+      description:
+        "Entry-level roles at private banks and finance companies for freshers in India, plus where IBPS, SBI and RBI exam vacancies are announced.",
+      intro:
+        "Entry-level roles at private banks and finance companies. Public sector bank exams (IBPS, SBI, RBI) are not listed here right now; their notifications come out on the official portals below.",
+    },
     keywords: ["bank jobs for freshers", "IBPS PO", "SBI clerk", "RBI assistant", "bank recruitment 2026"],
     faq: [
       { q: "Which bank exams can freshers take?", a: "IBPS PO, IBPS Clerk, IBPS RRB, SBI PO, SBI Clerk and RBI Assistant/Grade B are all open to graduates without work experience." },
@@ -205,6 +248,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Latest Indian Railways and RRB recruitment for freshers: NTPC, Group D, ALP, JE and railway apprentice vacancies. Updated daily.",
     intro:
       "Indian Railways is one of the largest recruiters of freshers. Openings are announced by the Railway Recruitment Boards (RRB/RRC) and listed here with links to the official notice.",
+    noGovt: {
+      title: "Railway Jobs for Freshers: Where RRB Vacancies Are Announced",
+      description:
+        "Where Indian Railways vacancies for freshers are announced, and how to apply safely on the official RRB and RRC websites.",
+      intro:
+        "There are no Indian Railways vacancies on this board right now. The Railway Recruitment Boards (RRB/RRC) announce them on their own websites, so check there first.",
+    },
     keywords: ["railway jobs for freshers", "RRB recruitment", "RRB NTPC", "railway apprentice", "Group D railway"],
     faq: [
       { q: "Where do I apply for railway jobs?", a: "Only on the official RRB or RRC regional websites linked in the notification. Beware of fake railway recruitment sites." },
@@ -220,6 +270,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Defence recruitment for freshers: Indian Army, Navy, Air Force, Agniveer, DRDO and defence PSU vacancies open to fresh candidates. Updated daily.",
     intro:
       "Entry routes into the armed forces and defence research organisations — from Agniveer and technical entries to DRDO and defence PSU openings.",
+    noGovt: {
+      title: "Defence Jobs for Freshers: Entry Routes & Where to Apply",
+      description:
+        "How freshers can join the Indian Army, Navy, Air Force and defence research organisations, and where each one announces its vacancies.",
+      intro:
+        "There are no armed forces or defence research vacancies on this board right now. Each service announces its entries, from Agniveer to technical graduate schemes, on its own official website.",
+    },
     keywords: ["defence jobs for freshers", "Indian Army recruitment", "Navy recruitment", "Air Force jobs", "DRDO recruitment"],
     faq: [
       { q: "Can freshers join the Indian Army, Navy or Air Force?", a: "Yes. Entries such as Agniveer, NDA, CDS and technical graduate schemes are designed for candidates without prior work experience." },
@@ -235,6 +292,12 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Teaching jobs for freshers in India: TGT, PGT, primary teacher, lecturer and faculty vacancies in government and private schools and colleges.",
     intro:
       "Teacher and faculty openings for fresh B.Ed, M.Ed and postgraduate candidates, including Kendriya and Navodaya Vidyalaya recruitment.",
+    noGovt: {
+      description:
+        "Teaching jobs for freshers in India: primary teacher, subject teacher, lecturer and faculty openings at private schools, colleges and education companies.",
+      intro:
+        "Teacher and faculty openings for fresh B.Ed, M.Ed and postgraduate candidates at private schools, colleges and education companies.",
+    },
     keywords: ["teaching jobs for freshers", "TGT PGT vacancy", "teacher recruitment", "lecturer jobs freshers"],
     faq: [
       { q: "Do I need a TET to apply for teaching jobs?", a: "Most government school posts require CTET or a state TET plus B.Ed. Check the eligibility section of each notification." },
@@ -250,6 +313,12 @@ export const JOB_CATEGORIES: JobCategory[] = [
       "Entry-level healthcare jobs for freshers: staff nurse, pharmacist, lab technician and medical officer vacancies at AIIMS, NHM and hospitals.",
     intro:
       "Openings for fresh nursing, pharmacy, paramedical and medical graduates at government hospitals, health missions and private healthcare providers.",
+    noGovt: {
+      description:
+        "Entry-level healthcare jobs for freshers in India: nursing, pharmacy, lab technician and medical roles at private hospitals and healthcare companies.",
+      intro:
+        "Openings for fresh nursing, pharmacy, paramedical and medical graduates at private hospitals and healthcare companies.",
+    },
     keywords: ["nursing jobs freshers", "pharmacist vacancy", "AIIMS recruitment", "NHM recruitment", "medical jobs for freshers"],
     faq: [
       { q: "Can fresh nursing graduates apply at AIIMS?", a: "Yes. AIIMS nursing officer recruitment (NORCET) is open to eligible B.Sc Nursing graduates, usually without experience requirements." },
@@ -347,7 +416,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     keywords: ["fresher jobs in Delhi", "jobs in Noida for freshers", "Gurgaon fresher jobs", "Delhi NCR jobs"],
     faq: [
       { q: "Is it better to look for fresher jobs in Noida or Gurugram?", a: "Both have large tech and services employers. Gurugram leans towards consulting, e-commerce and corporate offices; Noida towards IT services and product companies. Apply to both if you can commute across the NCR." },
-      { q: "Where are central government jobs in Delhi announced?", a: "On the recruiting body's official website and in the Employment News. Government listings on this page link to the official notice." },
+      { q: "Where are central government jobs in Delhi announced?", a: "On the recruiting body's official website and in the Employment News. Any government job listed here links to its official notice." },
     ],
     match: inCity(/delhi|ncr|noida|gurgaon|gurugram|ghaziabad|faridabad/i),
     snippet: citySnippet("Delhi NCR"),
@@ -361,6 +430,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
     h1: "Jobs for 10th pass candidates",
     description: "Latest 10th pass (matriculation / SSLC) government and private jobs: MTS, peon, constable, apprentice and helper vacancies. Refreshed daily with official links.",
     intro: "Openings where Class 10 (matriculation, SSLC) is the stated minimum qualification. Always confirm age limits, physical standards and the last date in the official notification.",
+    noGovt: {
+      title: "10th Pass Jobs: Latest Vacancies for Matric Pass",
+      description:
+        "Latest private jobs and apprenticeships for 10th pass (matriculation / SSLC) candidates. Refreshed daily.",
+      intro:
+        "Private openings where Class 10 (matriculation, SSLC) is the stated minimum qualification. Always confirm the requirements in the original posting before you apply.",
+    },
     keywords: ["10th pass jobs", "10th pass govt jobs", "matric pass jobs", "SSLC jobs", "MTS jobs"],
     faq: [
       { q: "Which government jobs can I get after 10th?", a: "Multi-tasking staff (MTS), constable, railway Group D/Level 1, postal Gramin Dak Sevak and many apprenticeships accept Class 10 as the minimum. Each notification lists the exact eligibility." },
@@ -375,6 +451,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
     h1: "Jobs for 12th pass candidates",
     description: "Latest 12th pass (10+2 / HSC) government and private jobs: clerk, data entry, constable, stenographer and trainee openings. Refreshed daily with official links.",
     intro: "Openings where Class 12 (10+2, HSC, higher secondary) is the stated minimum qualification, from official recruitment feeds and company career pages.",
+    noGovt: {
+      title: "12th Pass Jobs: Latest Vacancies After 12th",
+      description:
+        "Latest private jobs and apprenticeships for 12th pass (10+2 / HSC) candidates. Refreshed daily.",
+      intro:
+        "Private openings where Class 12 (10+2, HSC, higher secondary) is the stated minimum qualification, from company career pages and job boards.",
+    },
     keywords: ["12th pass jobs", "12th pass govt jobs", "jobs after 12th", "10+2 jobs", "HSC pass jobs"],
     faq: [
       { q: "Which government jobs can I get after 12th?", a: "SSC CHSL (clerk, data entry operator), state police constable, stenographer, railway non-technical posts and defence entries such as Agniveer accept 10+2. Check each notice for age and subject requirements." },
@@ -389,6 +472,12 @@ export const JOB_CATEGORIES: JobCategory[] = [
     h1: "Jobs for ITI pass candidates",
     description: "Latest ITI jobs and apprenticeships for electricians, fitters, welders, mechanics and other NCVT/SCVT trades in government and private companies. Refreshed daily.",
     intro: "Openings that ask for an ITI certificate (NCVT or SCVT) — apprenticeships, technician and operator roles in PSUs, railways and manufacturing.",
+    noGovt: {
+      description:
+        "Latest ITI jobs and apprenticeships for electricians, fitters, welders, mechanics and other NCVT/SCVT trades at companies in India. Refreshed daily.",
+      intro:
+        "Openings that ask for an ITI certificate (NCVT or SCVT): apprenticeships, technician and operator roles at companies.",
+    },
     keywords: ["ITI jobs", "ITI apprentice", "ITI pass govt jobs", "NCVT jobs", "fitter electrician jobs"],
     faq: [
       { q: "Which trades are most in demand?", a: "Electrician, fitter, welder, mechanic (motor vehicle and diesel), COPA and machinist trades appear most often in PSU and railway apprenticeship notices." },
@@ -403,6 +492,10 @@ export const JOB_CATEGORIES: JobCategory[] = [
     h1: "Jobs for diploma holders",
     description: "Latest jobs for diploma and polytechnic holders: junior engineer, technician, supervisor and apprentice roles in government and private sectors. Refreshed daily.",
     intro: "Openings that ask for a diploma (usually a three-year polytechnic diploma in engineering) — junior engineer, technician and supervisor roles.",
+    noGovt: {
+      description:
+        "Latest jobs for diploma and polytechnic holders: junior engineer, technician, supervisor and apprentice roles at companies in India. Refreshed daily.",
+    },
     keywords: ["diploma jobs", "polytechnic jobs", "junior engineer jobs", "diploma engineer fresher jobs", "diploma apprentice"],
     faq: [
       { q: "Can diploma holders apply for junior engineer posts?", a: "Yes. SSC JE, railway JE and many state JE recruitments accept a diploma in the relevant engineering branch." },
@@ -417,6 +510,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
     h1: "Jobs for graduates",
     description: "Latest jobs open to fresh graduates — any graduate, B.Tech, B.Com, B.Sc, BCA and BBA — in government and private sectors. Refreshed daily.",
     intro: "Openings that ask for a bachelor's degree, including “any graduate” government posts, graduate trainee programmes and entry-level private roles.",
+    noGovt: {
+      title: "Jobs for Graduates: Any Graduate Fresher Vacancies",
+      description:
+        "Latest jobs open to fresh graduates (any graduate, B.Tech, B.Com, B.Sc, BCA and BBA) at companies in India. Refreshed daily.",
+      intro:
+        "Openings that ask for a bachelor's degree, including roles open to any graduate, graduate trainee programmes and entry-level private roles.",
+    },
     keywords: ["jobs for graduates", "any graduate jobs", "graduate fresher jobs", "B.Com fresher jobs", "BCA fresher jobs"],
     faq: [
       { q: "Which government jobs are open to any graduate?", a: "SSC CGL, bank PO and clerk exams (IBPS, SBI), UPSC civil services and many state PSC posts accept a degree in any subject." },
@@ -428,6 +528,13 @@ export const JOB_CATEGORIES: JobCategory[] = [
 
 export function getJobCategory(slug: string): JobCategory | undefined {
   return JOB_CATEGORIES.find((c) => c.slug === slug);
+}
+
+/** The page's title, description and intro for the listings it has right now. */
+export function categoryCopy(category: JobCategory, own: JobRow[]): CategoryCopy {
+  const { title, description, intro } = category;
+  const hasGovt = own.some((j) => j.sector === "government");
+  return { title, description, intro, ...(hasGovt ? {} : category.noGovt) };
 }
 
 export function jobDetailPath(id: string): string {

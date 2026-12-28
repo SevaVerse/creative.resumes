@@ -1,5 +1,6 @@
 // Privacy-preserving, first-party event counts (no third-party trackers).
 import type { AnalyticsEventType } from '@/types/database'
+import { funnelMetadata, landingPage, type FunnelStep } from '@/lib/funnel'
 
 export async function trackEvent(
   eventType: AnalyticsEventType,
@@ -22,6 +23,44 @@ export async function trackEvent(
 export async function trackPageView(): Promise<void> {
   if (typeof window === 'undefined') return
   await trackEvent('page_view', { path: window.location.pathname })
+}
+
+// sessionStorage keys: the page this tab's visit started on, and the funnel steps already counted in it.
+const LANDING_KEY = 'rb_landing'
+const FUNNEL_KEY = 'rb_funnel'
+const PHONE_MAX_WIDTH = 767
+
+/** Remembers the first page of this tab's visit. Called on every page; only the first call counts. */
+export function recordLanding(): void {
+  try {
+    if (!sessionStorage.getItem(LANDING_KEY)) sessionStorage.setItem(LANDING_KEY, landingPage(window.location.pathname))
+  } catch {
+    // Storage blocked: the step is counted with the current page instead.
+  }
+}
+
+// Also kept in memory, so typing doesn't read storage on every key and blocked storage can't repeat a step.
+const counted = new Set<FunnelStep>()
+
+/**
+ * Counts one of the six builder steps, at most once per tab visit. Sends only the step, the landing page
+ * and phone or desktop: never anything typed, no visitor id, and no account (see /api/analytics).
+ */
+export function trackFunnelStep(step: FunnelStep): void {
+  if (typeof window === 'undefined' || counted.has(step)) return
+  counted.add(step)
+  if (process.env.NEXT_PUBLIC_ENABLE_METRICS === 'false') return
+  let landing: string = window.location.pathname
+  try {
+    const seen = (sessionStorage.getItem(FUNNEL_KEY) ?? '').split(',').filter(Boolean)
+    if (seen.includes(step)) return
+    sessionStorage.setItem(FUNNEL_KEY, [...seen, step].join(','))
+    landing = sessionStorage.getItem(LANDING_KEY) ?? landing
+  } catch {
+    // Storage blocked: count once per page load.
+  }
+  const device = window.innerWidth <= PHONE_MAX_WIDTH ? 'phone' : 'desktop'
+  void trackEvent(step, funnelMetadata({ landing, device }))
 }
 
 export async function trackAIRewrite(fieldType: string, tone?: string): Promise<void> {

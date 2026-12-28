@@ -69,6 +69,7 @@ export function ResumeLoader({ onLoadResume, currentResumeId }: Props) {
   return (
     <>
       <button
+        type="button"
         onClick={() => setShowDialog(true)}
         className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-neutral-800 border border-gray-300 dark:border-neutral-600 rounded-lg hover:bg-gray-50 dark:hover:bg-neutral-700 transition-colors shadow-sm"
         title="Open a previously saved resume"
@@ -82,6 +83,7 @@ export function ResumeLoader({ onLoadResume, currentResumeId }: Props) {
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">Your Saved Resumes</h2>
               <button
+                type="button"
                 onClick={() => setShowDialog(false)}
                 className="p-1.5 rounded-lg bg-gray-100 dark:bg-neutral-800 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 hover:bg-gray-200 dark:hover:bg-neutral-700 transition-colors"
                 aria-label="Close"
@@ -131,6 +133,7 @@ export function ResumeLoader({ onLoadResume, currentResumeId }: Props) {
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={(e) => handleDelete(e, resume.id)}
                         disabled={deletingId === resume.id}
                         className="ml-4 p-2 text-gray-400 hover:text-red-600 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"

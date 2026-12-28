@@ -7,4 +7,4 @@ export const SITE_NAME = "SecureCV";
 /** Number of resume templates; defined once in the template registry. */
 export { TEMPLATE_COUNT };
 
-export const SITE_TAGLINE = `Free AI resume builder with ${TEMPLATE_COUNT} templates, an ATS checker and fresher jobs — privacy-first, no sign-up, no paywall at download.`;
+export const SITE_TAGLINE = `Free AI resume builder with ${TEMPLATE_COUNT} templates, an ATS checker and fresher jobs — privacy-first, no sign-up to build or download, no paywall.`;

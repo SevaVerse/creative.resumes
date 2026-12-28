@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | SecureCV",
   },
   description:
-    `Build a professional resume for free with SecureCV's AI-powered resume builder. AI text rewrite, ${TEMPLATE_COUNT} pro templates including fresher-friendly Campus and ATS Classic, a free ATS checker, instant PDF export with no paywall, and a daily board of entry-level govt and private jobs. No sign-up, no ads — privacy-first by design.`,
+    `Build a professional resume for free with SecureCV's AI-powered resume builder. AI text rewrite, ${TEMPLATE_COUNT} pro templates including fresher-friendly Campus and ATS Classic, a free ATS checker, instant PDF export with no paywall, and a daily board of entry-level jobs. No sign-up to build or download, no ads — privacy-first by design.`,
   applicationName: "SecureCV",
   authors: [{ name: "Seva" }],
   creator: "Seva",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     url: "/",
     title: "SecureCV — Free AI Resume Builder | Privacy-First",
     description:
-      `Build a standout resume for free with AI rewrite, a free ATS checker, carbon footprint estimates, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up, no ads, no paywall at download.`,
+      `Build a standout resume for free with AI rewrite, a free ATS checker, carbon footprint estimates, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up to build or download, no ads, no paywall.`,
     siteName: "SecureCV",
     locale: "en_US",
     images: [
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SecureCV — Free AI Resume Builder | Privacy-First",
     description:
-      `Build a standout resume for free with AI rewrite, a free ATS checker, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up, no ads.`,
+      `Build a standout resume for free with AI rewrite, a free ATS checker, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up to build or download, no ads.`,
     images: ["/og-image.png"],
     creator: "@sevadeveer",
   },
@@ -114,14 +114,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               featureList: [
                 `${TEMPLATE_COUNT} professional templates incl. Campus (fresher), ATS Classic, Developer and Executive`,
                 "Free in-browser ATS checker with job-description keyword match",
-                "Daily fresher jobs board (government and private)",
-                "AI-powered resume text rewriting",
+                "Daily fresher jobs board",
+                "AI-powered resume text rewriting (free sign-in)",
                 "Structured experience and skills editor",
-                "Gamified score and badge guidance",
                 "Carbon footprint estimate (g CO2e per printed page) per template",
                 "One-click PDF export via headless Chrome",
                 "Privacy-first — no ads, no ad trackers",
-                "Import from existing PDF/DOCX resume",
+                "Import from existing PDF/DOCX resume (free sign-in)",
               ],
               creator: {
                 "@type": "Person",

@@ -49,7 +49,7 @@ export default function PrivacyPage() {
             </h1>
           </div>
           <p className="text-gray-600 dark:text-gray-300 text-lg">
-            Updated: December 19, 2026
+            Updated: December 28, 2026
           </p>
         </div>
 
@@ -262,7 +262,7 @@ export default function PrivacyPage() {
             <div className="bg-indigo-50/50 dark:bg-indigo-900/30 p-4 rounded-xl border border-indigo-200/50 dark:border-indigo-800/50">
               <p className="text-indigo-800 dark:text-indigo-200 text-sm">
                 <strong>Privacy Note:</strong> From the OAuth provider we only store your name, email and avatar URL.
-                While you&apos;re signed in, the usage counts below are linked to your account.
+                While you&apos;re signed in, the visits, saves and loads we count (see Usage Counts) are linked to your account.
                 Every saved-resume request is checked server-side against your signed-in account—only you can access your saved resumes.
               </p>
             </div>
@@ -297,6 +297,25 @@ export default function PrivacyPage() {
               cloud. These records are anonymous when you&apos;re signed out. When
               you&apos;re signed in, visits, saves and loads are linked to your account.
               Downloads are never linked to an account.
+            </p>
+            <p className="text-gray-700 dark:text-gray-300 mb-3">
+              To see where people get stuck, we also count six steps in the builder, each at
+              most once per browser tab:
+            </p>
+            <ul className="list-disc pl-6 mb-3 space-y-1 text-sm text-gray-600 dark:text-gray-400" data-privacy-steps>
+              <li>the builder is opened</li>
+              <li>a template is chosen</li>
+              <li>something is typed in the form (that it happened, never what you typed)</li>
+              <li>the preview is opened</li>
+              <li>a PDF is downloaded</li>
+              <li>a sign-in button is pressed</li>
+            </ul>
+            <p className="text-gray-700 dark:text-gray-300 mb-4">
+              With each step we store the time, which page of this site your visit started on,
+              and whether the screen is phone or desktop size. If you arrived through someone&apos;s
+              shared resume link, we store only that it was a shared link, not which one. Steps
+              carry no name, no visitor id and no resume text, and they are never linked to an
+              account, even when you&apos;re signed in.
             </p>
             <p className="text-gray-700 dark:text-gray-300 mb-4">
               Separately, Vercel Web Analytics, from our hosting provider, counts page
@@ -346,8 +365,10 @@ export default function PrivacyPage() {
                     sessionStorage
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    One key per tab, so a visit to the resume builder is counted
-                    only once.
+                    Three small keys that disappear when you close the tab: one so a
+                    visit to the resume builder is counted only once, one that lists the
+                    builder steps already counted, and one with the page your visit
+                    started on.
                   </p>
                 </div>
               </div>
@@ -360,8 +381,9 @@ export default function PrivacyPage() {
                     localStorage
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    Your resume draft while you&apos;re signed out, kept on this device
-                    until you clear it or save it to your account, plus two small flags
+                    Your resume draft, kept on this device until you clear it or save it
+                    to your account. That holds whether or not you&apos;re signed in, so clear
+                    it on a shared computer. There are also two small flags
                     that remember whether you closed the welcome tour and the support
                     message.
                   </p>

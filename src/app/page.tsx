@@ -21,11 +21,11 @@ const TEMPLATE_NAMES = TEMPLATE_LIST.map((t) => t.label.replace(/ \(.*\)$/, ""))
 const HOME_FAQ: FaqItem[] = [
   {
     q: "Is SecureCV really free?",
-    a: `Yes. All ${TEMPLATE_COUNT} templates, AI rewrite, the ATS checker, PDF export and the fresher jobs board are free. There is no trial and no paywall when you download your PDF.`,
+    a: `Yes. All ${TEMPLATE_COUNT} templates, AI rewrite, the ATS checker, PDF export and the fresher jobs board are free. There is no trial and no paywall when you download your PDF. AI rewrite needs a free sign-in; building and downloading do not.`,
   },
   {
     q: "Do I need to sign up?",
-    a: "No. You can build, preview and download a resume without an account. Signing in with Google or GitHub is optional and only adds cloud save across devices.",
+    a: "No. You can build, preview and download a resume without an account. Signing in with Google or GitHub is free and optional; it adds cloud save, AI rewrite and resume import.",
   },
   {
     q: "Do you store my resume data?",
@@ -41,7 +41,7 @@ const HOME_FAQ: FaqItem[] = [
   },
   {
     q: "Can I import my existing resume?",
-    a: "Yes. Upload a PDF or DOCX — including the PDF LinkedIn exports from your profile — and SecureCV fills in your details automatically.",
+    a: "Yes, after a free sign-in with Google or GitHub. Upload a PDF or DOCX, including the PDF LinkedIn exports from your profile, and SecureCV fills in your details.",
   },
   {
     q: "What is the carbon score?",
@@ -68,7 +68,7 @@ export default function HomePage() {
         </Link>
         <Link href="/jobs/" className="p-5 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 hover:border-blue-500">
           <h2 className="font-bold text-gray-900 dark:text-white">💼 Fresher jobs in India</h2>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Entry-level government and private openings, refreshed every day. Share them on WhatsApp in one tap.</p>
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Entry-level openings and internships, refreshed every day. Share them on WhatsApp in one tap.</p>
         </Link>
       </div>
       <nav aria-label="Resume formats" className="flex flex-wrap gap-2 text-sm">

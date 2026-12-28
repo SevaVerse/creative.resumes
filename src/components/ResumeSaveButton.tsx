@@ -73,6 +73,7 @@ export function ResumeSaveButton({
   return (
     <>
       <button
+        type="button"
         data-save-button
         onClick={handleOpenDialog}
         className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
@@ -108,6 +109,7 @@ export function ResumeSaveButton({
             </div>
             <div className="flex gap-2 justify-end">
               <button
+                type="button"
                 onClick={() => setShowDialog(false)}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
                 disabled={saving}
@@ -115,6 +117,7 @@ export function ResumeSaveButton({
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleSave}
                 className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 disabled={saving || !resumeName.trim()}

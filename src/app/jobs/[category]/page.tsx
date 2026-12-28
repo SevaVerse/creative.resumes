@@ -11,6 +11,7 @@ import { loadJobsData } from "@/lib/jobs/load";
 import {
   JOB_CATEGORIES,
   breadcrumbJsonLd,
+  categoryCopy,
   faqJsonLd,
   getJobCategory,
   itemListJsonLd,
@@ -37,19 +38,20 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { jobs, lastRun } = await loadJobsData();
   const own = jobs.filter(category.match);
   const count = own.length;
+  const copy = categoryCopy(category, own);
   const when = monthYear(lastRun ? new Date(lastRun) : new Date());
   const path = `/jobs/${category.slug}/`;
   const description = category.snippet
     ? category.snippet(own)
-    : count > 0 ? `${count} openings · ${category.description}` : category.description;
+    : count > 0 ? `${count} openings · ${copy.description}` : copy.description;
   return {
-    title: `${category.title} (${when})`,
+    title: `${copy.title} (${when})`,
     description,
     alternates: { canonical: path },
     // An empty listing page is thin content: keep it out of the index until jobs appear.
     robots: count > 0 ? undefined : { index: false, follow: true },
     openGraph: {
-      title: `${category.title} (${when}) | SecureCV`,
+      title: `${copy.title} (${when}) | SecureCV`,
       description,
       url: path,
       type: "website",
@@ -66,6 +68,7 @@ export default async function JobCategoryPage({ params }: { params: Promise<Para
 
   const { jobs: allJobs, lastRun } = await loadJobsData();
   const jobs = allJobs.filter(category.match);
+  const copy = categoryCopy(category, jobs);
   const counts = Object.fromEntries(JOB_CATEGORIES.map((c) => [c.slug, allJobs.filter(c.match).length]));
   const baseUrl = getBaseUrl();
   const path = `/jobs/${category.slug}/`;
@@ -79,7 +82,7 @@ export default async function JobCategoryPage({ params }: { params: Promise<Para
       "@type": "CollectionPage",
       name: category.h1,
       url: `${baseUrl}${path}`,
-      description: category.description,
+      description: copy.description,
       ...(lastRun ? { dateModified: lastRun } : {}),
       isPartOf: { "@type": "WebSite", name: "SecureCV", url: baseUrl },
     },
@@ -103,7 +106,7 @@ export default async function JobCategoryPage({ params }: { params: Promise<Para
           </nav>
           <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">Updated {when}</p>
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">{category.h1}</h1>
-          <p className="text-gray-600 dark:text-gray-300 max-w-3xl">{category.intro}</p>
+          <p className="text-gray-600 dark:text-gray-300 max-w-3xl">{copy.intro}</p>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link href="/?template=campus" className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold">
               Build a fresher resume (free) →

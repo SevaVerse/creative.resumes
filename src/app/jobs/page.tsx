@@ -22,7 +22,7 @@ import { getBaseUrl } from "@/utils/baseUrl";
 export const revalidate = 3600;
 
 const JOBS_FAQ: FaqItem[] = [
-  { q: "What are fresher jobs?", a: "Jobs open to candidates with little or no work experience (0–1 years): internships, apprenticeships, trainee programmes, entry-level private roles and government vacancies filled through exams." },
+  { q: "What are fresher jobs?", a: "Jobs open to candidates with little or no work experience (0–1 years): internships, apprenticeships, trainee programmes and entry-level roles at companies. Government vacancies filled through exams are announced on the official portals linked on this page." },
   { q: "How often is this fresher jobs list updated?", a: "Every day, at 7 AM IST. Listings added in the last week are marked “New”, and listings that close, pass their last date or are older than 30 days are removed automatically." },
   { q: "Is it free to apply?", a: "Yes. SecureCV never charges for jobs, and every listing links to the original posting — the employer's careers page, the recruiting body's official notice, or the job board it was listed on. Never pay an agent to get a job." },
   { q: "How do I make a resume as a fresher?", a: "Lead with education, then projects, internships and skills. SecureCV's free Campus template is designed for freshers and exports an ATS-friendly PDF." },
@@ -70,6 +70,8 @@ export default async function JobsPage() {
   const generatedAt = new Date().toISOString();
   const baseUrl = getBaseUrl();
   const counts = Object.fromEntries(JOB_CATEGORIES.map((c) => [c.slug, jobs.filter(c.match).length]));
+  // Government openings are mentioned only while the board has some.
+  const hasGovt = counts.government > 0;
 
   const structured = [
     {
@@ -77,7 +79,7 @@ export default async function JobsPage() {
       "@type": "CollectionPage",
       name: "Fresher Jobs This Month",
       url: `${baseUrl}/jobs/`,
-      description: "Daily-updated list of entry-level government and private jobs for freshers in India.",
+      description: `Daily-updated list of entry-level ${hasGovt ? "government and private " : ""}jobs for freshers in India.`,
       ...(lastRun ? { dateModified: lastRun } : {}),
       isPartOf: { "@type": "WebSite", name: "SecureCV", url: baseUrl },
     },
@@ -97,9 +99,10 @@ export default async function JobsPage() {
           <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">{monthYear(lastRun ? new Date(lastRun) : new Date())}</p>
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">Fresher jobs this month</h1>
           <p className="text-gray-600 dark:text-gray-300 max-w-3xl">
-            Entry-level openings, internships, apprenticeships and government vacancies for freshers in India — collected
-            from public job APIs and official feeds and refreshed every day. Always verify details and apply on the
-            official website; SecureCV never charges for jobs.
+            {hasGovt
+              ? "Entry-level openings, internships, apprenticeships and government vacancies for freshers in India, collected from company career pages, job boards and official notices and refreshed every day."
+              : "Entry-level openings, internships and apprenticeships for freshers in India, collected from company career pages and job boards and refreshed every day."}{" "}
+            Always verify details and apply on the original posting; SecureCV never charges for jobs.
           </p>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link href="/?template=campus" className="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold">
