@@ -196,6 +196,7 @@ export default function ResumeUploader({ onResumeImported }: ResumeUploaderProps
               </div>
             </div>
             <button
+              type="button"
               onClick={() => {
                 setFile(null)
                 setParsedData(null)
@@ -231,6 +232,7 @@ export default function ResumeUploader({ onResumeImported }: ResumeUploaderProps
       {/* Parse Button */}
       {file && !parsedData && (
         <button
+          type="button"
           onClick={handleParseResume}
           disabled={isParsing}
           className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
@@ -325,12 +327,14 @@ export default function ResumeUploader({ onResumeImported }: ResumeUploaderProps
 
           <div className="flex space-x-3 pt-4">
             <button
+              type="button"
               onClick={handleImport}
               className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors font-medium"
             >
               Import to Resume Builder
             </button>
             <button
+              type="button"
               onClick={() => {
                 setFile(null)
                 setParsedData(null)
