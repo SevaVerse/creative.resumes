@@ -1,7 +1,8 @@
 'use client'
 
-import { createContext, useContext, useMemo } from 'react'
+import { createContext, useContext, useEffect, useMemo } from 'react'
 import { SessionProvider, signIn, signOut as authSignOut, useSession } from 'next-auth/react'
+import { recordLanding, trackFunnelStep } from '@/lib/analytics'
 
 export interface AuthUser {
   id: string
@@ -23,6 +24,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 function AuthBridge({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession()
 
+  // This wraps every page, so it sees the first one of the visit.
+  useEffect(() => { recordLanding() }, [])
+
   const value = useMemo<AuthContextType>(() => {
     const u = session?.user
     const user: AuthUser | null = u?.id
@@ -32,8 +36,8 @@ function AuthBridge({ children }: { children: React.ReactNode }) {
     return {
       user,
       loading: status === 'loading',
-      signInWithGoogle: async () => { await signIn('google', { callbackUrl }) },
-      signInWithGithub: async () => { await signIn('github', { callbackUrl }) },
+      signInWithGoogle: async () => { trackFunnelStep('sign_in_press'); await signIn('google', { callbackUrl }) },
+      signInWithGithub: async () => { trackFunnelStep('sign_in_press'); await signIn('github', { callbackUrl }) },
       signOut: async () => { await authSignOut({ callbackUrl: '/' }) },
     }
   }, [session, status])

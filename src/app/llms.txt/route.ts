@@ -22,17 +22,17 @@ ${SITE_NAME} is a free, open-source (MIT) resume builder. Facts:
 - No sign-up needed to build and export a resume. Signing in (Google or GitHub) is optional and only adds cloud save, AI rewrite and resume import.
 - Privacy-first: no ads, no ad trackers, drafts stay in the browser unless the user chooses to save them.
 - The ATS checker runs entirely in the browser; the resume text is never uploaded.
-- Fresher jobs board for India: entry-level government and private openings, refreshed daily.
+- Fresher jobs board for India: entry-level openings and internships, refreshed daily.
 - Source code: https://github.com/SevaVerse/creative.resumes
 
 ## Tools
 
-- [Resume builder](${base}/): live preview, AI rewrite, PDF/DOCX import, one-click PDF export
+- [Resume builder](${base}/): live preview, one-click PDF export; AI rewrite and PDF/DOCX import after a free sign-in
 - [Free, no paywall](${base}/free-resume-builder/): what is free (everything) and how to spot download paywalls elsewhere
 - [ATS resume checker](${base}/ats-checker/): ATS readiness score and job-description keyword match
 - [Roast my resume](${base}/roast-my-resume/): funny AI critique plus fixes; only the score is ever shared
 - [Resume templates](${base}/resume-templates/): every template with a live example
-- [Fresher jobs](${base}/jobs/): entry-level government and private jobs in India
+- [Fresher jobs](${base}/jobs/): entry-level jobs and internships in India
 
 ## Templates
 

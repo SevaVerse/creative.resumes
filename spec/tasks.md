@@ -208,7 +208,7 @@ Goal: expand high-intent indexed surface area for organic traffic.
 Goal: create reliable decision-making instrumentation from acquisition to activation.
 
 ### Story E4-S1: Define typed event schema and helper contracts
-- Status: `todo`
+- Status: `in-progress`
 - Priority: `P0`
 - Owner: Frontend/Backend
 - Description: Standardize event names and metadata shape with type safety.
@@ -219,10 +219,10 @@ Goal: create reliable decision-making instrumentation from acquisition to activa
 - Dependencies: none
 
 ### Story E4-S2: Implement funnel event coverage
-- Status: `todo`
+- Status: `in-progress`
 - Priority: `P0`
 - Owner: Frontend
-- Description: Track core funnel events end-to-end.
+- Description: Track core funnel events end-to-end. Six builder steps are live (`src/lib/funnel.ts`): `builder_open`, `template_select`, `first_field`, `preview_open`, `pdf_download`, `sign_in_press`, with landing page and phone or desktop only.
 - Acceptance criteria:
 1. Events covered: `landing_view`, `cta_start_builder`, `template_selected`, `first_section_completed`, `preview_generated`, `pdf_export_success`, `signup_prompt_shown`, `signup_completed`.
 2. Full happy-path test emits all events.
@@ -230,7 +230,7 @@ Goal: create reliable decision-making instrumentation from acquisition to activa
 - Dependencies: E4-S1
 
 ### Story E4-S3: Attribution metadata capture
-- Status: `todo`
+- Status: `in-progress`
 - Priority: `P0`
 - Owner: Frontend
 - Description: Capture lightweight attribution context.

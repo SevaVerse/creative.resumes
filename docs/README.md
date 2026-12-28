@@ -15,8 +15,8 @@ entry-level jobs for freshers. **[securecv.co.in](https://securecv.co.in)**
   "start from a fresher example".
 * **AI rewrite and resume import** (PDF/DOCX) powered by Groq, for signed-in users.
 * **Cloud save/load** with Google or GitHub sign-in.
-* **Fresher Jobs (`/jobs`):** entry-level government and private openings, refreshed monthly, with an RSS feed.
-* **PDF export** via headless Chromium, gamified resume score, and a per-template carbon score.
+* **Fresher Jobs (`/jobs`):** entry-level openings, refreshed daily, with an RSS feed.
+* **PDF export** via headless Chromium, and a per-template carbon score.
 
 ---
 

@@ -204,6 +204,11 @@ window exist only in Turso.
 
 - **Monthly (after the 1st):** look at `/jobs`. If a source keeps failing, check the latest run:
   `turso db shell securecv "SELECT finished_at, stats FROM job_runs ORDER BY finished_at DESC LIMIT 1;"`
+- **Builder funnel:** steps counted once per browser tab over the last 30 days, by phone and desktop
+  (add `json_extract(metadata, '$.landing')` to the SELECT and GROUP BY to split by landing page):
+  ```bash
+  turso db shell securecv "SELECT event_type, SUM(json_extract(metadata, '$.device') = 'phone') AS phone, SUM(json_extract(metadata, '$.device') = 'desktop') AS desktop FROM analytics WHERE event_type IN ('builder_open','template_select','first_field','preview_open','pdf_download','sign_in_press') AND created_at > date('now', '-30 days') GROUP BY event_type;"
+  ```
 - **More jobs:** add verified board slugs or feeds to the env vars (and redeploy), or add curated entries via a PR.
 - **Backups:** Turso keeps point-in-time history on its free plan. For an extra copy, run
   `turso db shell securecv .dump > backup.sql`.

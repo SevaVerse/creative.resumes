@@ -39,7 +39,7 @@ low-traffic side project. The replacement keeps costs at zero with fewer moving 
 
 * `users`, `accounts` — local identity; accounts link `(provider, provider_account_id)` → user.
 * `resumes` — JSON `data`, `template` validated against the template registry.
-* `analytics` — first-party counts only; no IP or user-agent is stored.
+* `analytics` — first-party counts only; no IP or user-agent is stored. Includes the six builder funnel steps (`src/lib/funnel.ts`), never linked to a user.
 * `jobs`, `job_runs` — daily-refreshed fresher job listings and refresh run stats.
 
 Schema creation is idempotent and runs once per server instance on first DB access.

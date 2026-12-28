@@ -32,11 +32,11 @@ type TabsPreviewProps = {
   isExporting?: boolean;
 };
 
-function ExportButton({ onClick, isExporting, compact = false }: { onClick: () => void; isExporting: boolean; compact?: boolean }) {
+function ExportButton({ onClick, isExporting, compact = false, fullWidth = false }: { onClick: () => void; isExporting: boolean; compact?: boolean; fullWidth?: boolean }) {
   return (
     <button
       data-export-button
-      className={`bg-blue-600 hover:bg-blue-700 text-white font-semibold ${compact ? "px-4 py-2 text-sm" : "px-6 py-2"} rounded-lg transition print:hidden disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg`}
+      className={`bg-blue-600 hover:bg-blue-700 text-white font-semibold ${compact ? "px-4 py-2 text-sm" : fullWidth ? "flex-1 justify-center px-6 py-3" : "px-6 py-2"} rounded-lg transition print:hidden disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg`}
       onClick={onClick}
       disabled={isExporting}
       title="Download PDF (Ctrl+E)"
@@ -88,7 +88,8 @@ function TabsPreview({ formData, initialTemplate, onExport, onEdit, onTemplateCh
             </span>
             <span title={`Higher score = less ink, less energy, more eco-friendly. Footprint per printed A4 page: paper ${carbonFootprint(tpl).paperG} g + printer energy ${carbonFootprint(tpl).energyG} g + ink/toner ${carbonFootprint(tpl).inkG} g (~${carbonFootprint(tpl).coveragePct}% coverage). Sharing the PDF digitally is ~0 g.`} className="text-gray-500 dark:text-gray-400 cursor-help text-lg">&#9432;</span>
           </div>
-          <div className="flex gap-3">
+          {/* Phones get the bar at the bottom of the screen instead. */}
+          <div className="hidden sm:flex gap-3">
             <button
               className="bg-gray-200 dark:bg-neutral-800 hover:bg-gray-300 dark:hover:bg-neutral-700 text-gray-700 dark:text-gray-200 font-semibold px-6 py-2 rounded-lg transition"
               onClick={onEdit}
@@ -102,12 +103,25 @@ function TabsPreview({ formData, initialTemplate, onExport, onEdit, onTemplateCh
           <TemplateComponent {...formData} />
         </div>
       </div>
+      {/* Phones: Edit and Download stay on screen however long the resume is. */}
+      <div
+        data-preview-bar
+        className="sm:hidden print:hidden fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
+        <button
+          type="button"
+          className="shrink-0 bg-gray-200 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 font-semibold px-4 py-3 rounded-lg"
+          onClick={onEdit}
+        >
+          Edit
+        </button>
+        <ExportButton fullWidth onClick={() => onExport(tpl.id)} isExporting={isExporting} />
+      </div>
     </div>
   );
 }
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import Link from "next/link";
-import Confetti from "react-confetti";
 
 import ResumeTemplates from "../components/ResumeTemplates";
 import ScaledPreview from "@/components/ScaledPreview";
@@ -121,7 +135,7 @@ import { ShareResumeLink } from "@/components/ShareResumeLink";
 import { ResumeLoader } from "@/components/ResumeLoader";
 import { AutosaveIndicator, type SaveStatus } from "@/components/AutosaveIndicator";
 import { scheduleAutoSave, cancelAutoSave } from "@/lib/resumesClient";
-import { trackPageView } from "@/lib/analytics";
+import { trackFunnelStep, trackPageView } from "@/lib/analytics";
 import { Onboarding } from "@/components/Onboarding";
 import { ResumeProgress } from "@/components/ResumeProgress";
 import ResumeUploader from "@/components/ResumeUploader";
@@ -142,20 +156,11 @@ const FEATURES: Feature[] = [
     icon: "🎨",
   },
   { id: "ats", title: "Free ATS Checker", description: "Score your resume against any job description. Runs in your browser — nothing is uploaded.", icon: "🎯" },
-  { id: "jobs", title: "Daily Fresher Jobs", description: "Entry-level government and private openings, refreshed every day on the Jobs board.", icon: "💼" },
-  { id: "ai-rewrite", title: "AI Rewrite Capabilities", description: "Enhance your resume content with AI-powered text rewriting for professional summary, experience, and projects.", icon: "🤖" },
+  { id: "jobs", title: "Daily Fresher Jobs", description: "Entry-level openings and internships, refreshed every day on the Jobs board.", icon: "💼" },
+  { id: "ai-rewrite", title: "AI Rewrite Capabilities", description: "Enhance your resume content with AI-powered text rewriting for professional summary, experience, and projects. Needs a free sign-in.", icon: "🤖" },
   { id: "carbon-calculator", title: "Carbon Footprint per Template", description: "Every template shows an eco score and an estimated g CO₂e per printed page, so you can pick a lighter design.", icon: "🌱" },
   { id: "structured-data", title: "Structured Experience + Skills", description: "Work history with dates, and slider-based skill levels.", icon: "🧩" },
   { id: "pdf", title: "PDF Export", description: "One‑click PDF export, optimized for fast and reliable results.", icon: "🖨️" },
-  { id: "gamification", title: "Gamified Builder", description: "Score, badges, and challenges to guide better resumes.", icon: "🏅" },
-];
-
-// Base challenges for gamification
-type Challenge = { id: string; text: string; completed: boolean }
-const BASE_CHALLENGES: Challenge[] = [
-  { id: "ats", text: "Complete all required fields for ATS compatibility", completed: false },
-  { id: "achievements", text: "Include quantifiable achievements (numbers) in experience", completed: false },
-  { id: "creativity", text: "Mention creative projects", completed: false },
 ];
 
 const LOCAL_DRAFT_KEY = "rb_local_resume_draft_v1";
@@ -221,21 +226,11 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [formData, setFormData] = useState<FormData>(createEmptyFormData);
   const [showPreview, setShowPreview] = useState(false);
-  // Metrics state
-  const [metrics, setMetrics] = useState<{ page_hits: number; resume_downloads: number }>({ page_hits: 0, resume_downloads: 0 });
-  const [lastUpdated, setLastUpdated] = useState<number | null>(null);
-  const [pulseViews, setPulseViews] = useState(false);
-  const [pulseDownloads, setPulseDownloads] = useState(false);
-  const prevMetrics = useRef<{ page_hits: number; resume_downloads: number } | null>(null);
+  // Public download count (shown past DOWNLOADS_SHOW_THRESHOLD)
+  const [downloads, setDownloads] = useState(0);
 
   // Export loading state
   const [isExporting, setIsExporting] = useState(false);
-
-  // Gamification state
-  const [score, setScore] = useState(0);
-  const [badges, setBadges] = useState<string[]>([]);
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [challenges, setChallenges] = useState(BASE_CHALLENGES);
 
   // Resume persistence state
   const [currentResumeId, setCurrentResumeId] = useState<string | undefined>(undefined);
@@ -286,13 +281,12 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         sessionStorage.setItem(key, "1");
       }
       
-      // Fetch current metrics for display
+      // Fetch the public download count
       try {
         const res = await fetch("/api/metrics");
         if (res.ok) {
           const data = await res.json();
-          setMetrics({ page_hits: data.page_hits ?? 0, resume_downloads: data.resume_downloads ?? 0 });
-          setLastUpdated(Date.now());
+          setDownloads(Number(data.resume_downloads) || 0);
         }
       } catch {}
     };
@@ -364,26 +358,6 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       // Ignore local storage write failures.
     }
   }, [loading, user, selectedTemplate, formData, showPreview]);
-
-  // Trigger a subtle pulse when metrics values change
-  useEffect(() => {
-    const prev = prevMetrics.current;
-    if (prev) {
-      if (metrics.page_hits !== prev.page_hits) {
-        setPulseViews(true);
-        setTimeout(() => setPulseViews(false), 600);
-      }
-      if (metrics.resume_downloads !== prev.resume_downloads) {
-        setPulseDownloads(true);
-        setTimeout(() => setPulseDownloads(false), 600);
-      }
-    }
-    prevMetrics.current = metrics;
-  }, [metrics]);
-
-
-
-
 
   // Autosave logic - triggers 30 seconds after last change
   useEffect(() => {
@@ -481,58 +455,6 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   };
 
   // Handle form field changes
-  // Gamified scoring logic
-  useEffect(() => {
-    let newScore = 0;
-    // Clone base challenges and mutate completion status
-    let newChallenges = BASE_CHALLENGES.map((c) => ({ ...c }));
-
-    // Heuristics: +10 for each filled section, +10 for >100 words across experience details, +20 for 3+ numbers in experience details
-    if (formData.name) newScore += 10;
-    if (formData.email) newScore += 10;
-    if (formData.summary && formData.summary.split(" ").length > 20) newScore += 10;
-
-    const combinedDetails = formData.experiences.map(e => `${e.title} ${e.company} ${e.details}`).join(" ");
-    const hasExperience = formData.experiences.some(e => e.title || e.company || e.details);
-    if (hasExperience) {
-      newScore += 10;
-      if (combinedDetails.split(" ").filter(Boolean).length > 100) newScore += 10;
-      const numCount = (combinedDetails.match(/\d+/g) || []).length;
-      newChallenges = newChallenges.map(c => c.id === "achievements" ? { ...c, completed: numCount >= 3 } : c);
-      if (numCount >= 3) newScore += 20;
-    }
-
-  if (formData.education) newScore += 10;
-  if (formData.skills && formData.skills.filter(s => s.name.trim()).length >= 5) newScore += 10;
-
-    const targetBadges: string[] = [];
-    if (formData.projects && formData.projects.toLowerCase().includes("creative")) {
-      newScore += 10;
-      newChallenges = newChallenges.map(c => c.id === "creativity" ? { ...c, completed: true } : c);
-      targetBadges.push("Creativity");
-    } else {
-      newChallenges = newChallenges.map(c => c.id === "creativity" ? { ...c, completed: false } : c);
-    }
-
-  if (formData.name && formData.email && formData.phone && formData.skills.filter(s => s.name.trim()).length > 0 && hasExperience && formData.education) {
-      newChallenges = newChallenges.map(c => c.id === "ats" ? { ...c, completed: true } : c);
-      targetBadges.push("ATS Pro");
-    } else {
-      newChallenges = newChallenges.map(c => c.id === "ats" ? { ...c, completed: false } : c);
-    }
-
-    setScore(Math.min(newScore, 100));
-    setChallenges(newChallenges);
-    setBadges((prev) => {
-      const newlyAdded = targetBadges.filter((b) => !prev.includes(b));
-      if (newlyAdded.length > 0) {
-        setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 2000);
-      }
-      return targetBadges;
-    });
-  }, [formData]);
-
   const handleFieldChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type, files } = e.target as HTMLInputElement;
     if (type === "file" && files && files[0]) {
@@ -598,11 +520,28 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     }));
   };
 
+  // The form is much taller than the preview, so keeping the old scroll position would land below the
+  // Download button. Start at the top whenever the preview opens from the form.
+  const scrollToPreview = useRef(false);
+  useEffect(() => {
+    if (!showPreview || !scrollToPreview.current) return;
+    scrollToPreview.current = false;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [showPreview]);
+
   // Handle form submit
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    scrollToPreview.current = true;
     setShowPreview(true);
+    trackFunnelStep("preview_open");
   };
+
+  // Funnel steps: each is counted at most once per tab visit (see trackFunnelStep).
+  useEffect(() => {
+    if (showBuilder) trackFunnelStep("builder_open");
+    if (showBuilder && selectedTemplate) trackFunnelStep("template_select");
+  }, [showBuilder, selectedTemplate]);
 
   const startBuilder = () => {
     setShowBuilder(true);
@@ -652,7 +591,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         a.click();
         a.remove();
         window.URL.revokeObjectURL(url);
-        // The download is counted server-side by /api/export-pdf.
+        // The public download count is kept server-side by /api/export-pdf; this is only the funnel step.
+        trackFunnelStep("pdf_download");
       } else {
         const error = await res.json().catch(() => ({ error: "Failed to export PDF" }));
         alert(error.error || "Failed to export PDF.");
@@ -666,38 +606,10 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   const LivePreviewComponent = activeTemplate.Component;
 
   return (
-    <div className="relative min-h-screen w-full bg-white dark:bg-black flex flex-col items-center py-6 px-4">
+    <div className={`relative min-h-screen w-full bg-white dark:bg-black flex flex-col items-center pt-6 px-4 ${showBuilder && selectedTemplate && showPreview ? "pb-24 sm:pb-6" : "pb-6"}`}>
       <div className="absolute pointer-events-none inset-0 flex items-center justify-center dark:bg-black bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"></div>
-      {showConfetti && <Confetti width={window.innerWidth} height={window.innerHeight} recycle={false} numberOfPieces={300} />}
       <Onboarding />
       <main className="w-full max-w-6xl flex flex-col items-center gap-6">
-        {/* Trust + Metrics summary */}
-        {showBuilder && (
-        <div className="relative z-10 w-full flex items-center justify-end">
-          <div
-            aria-label="Site metrics"
-            className="inline-flex items-center gap-3 px-3 py-2 rounded-full border border-gray-200/80 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-sm shadow-sm text-gray-700 dark:text-gray-200 text-sm"
-            title={`Counts since launch. Last updated: ${lastUpdated ? new Date(lastUpdated).toLocaleString() : "—"}`}
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden>👁</span>
-              <span className={`font-semibold transition ${pulseViews ? "animate-pulse text-blue-600 dark:text-blue-300 scale-110" : ""}`}>{metrics.page_hits}</span>
-              <span className="hidden sm:inline text-[11px] text-gray-500 dark:text-gray-400">views</span>
-            </span>
-            {/* A tiny download count reads as "nobody uses this", so it appears once it passes the threshold. */}
-            {metrics.resume_downloads >= DOWNLOADS_SHOW_THRESHOLD && (
-              <>
-                <span className="h-4 w-px bg-gray-300/70 dark:bg-neutral-700/70" aria-hidden="true"></span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden>⬇️</span>
-                  <span className={`font-semibold transition ${pulseDownloads ? "animate-pulse text-green-600 dark:text-green-300 scale-110" : ""}`}>{metrics.resume_downloads}</span>
-                  <span className="hidden sm:inline text-[11px] text-gray-500 dark:text-gray-400">downloads</span>
-                </span>
-              </>
-            )}
-          </div>
-        </div>
-        )}
         {/* Landing page */}
         {!showBuilder && (
           <div className="z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-4 w-full max-w-6xl">
@@ -739,7 +651,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                 href="/jobs"
                 className="mt-4 inline-flex items-center gap-2 rounded-lg border border-teal-300/80 bg-teal-50/80 px-4 py-2 text-sm font-medium text-teal-900 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-100 dark:hover:bg-teal-900/50"
               >
-                💼 New: Daily entry-level jobs for freshers (Govt + Private) →
+                💼 New: Daily entry-level jobs for freshers →
               </Link>
               <div className="mt-4 flex items-center gap-4 justify-center md:justify-start">
                 <BuyMeCoffee />
@@ -780,7 +692,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 
         {/* Template selection */}
         {showBuilder && (
-          <div className="relative z-10 w-full max-w-6xl flex justify-start">
+          <div className="relative z-10 w-full max-w-6xl flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={goToLanding}
@@ -788,6 +700,10 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
             >
               ← Back to landing page
             </button>
+            {/* A tiny download count reads as "nobody uses this", so it appears once it passes the threshold. */}
+            {downloads >= DOWNLOADS_SHOW_THRESHOLD && (
+              <span className="text-sm text-gray-600 dark:text-gray-300">⬇️ {downloads} downloads</span>
+            )}
           </div>
         )}
 
@@ -801,35 +717,6 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   <div className="z-10 w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
     {/* Left: editor */}
     <div className="w-full p-6 md:p-8 rounded-xl border border-gray-200/80 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/50 backdrop-blur-sm">
-      {/* Score + challenges */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-        <div className="p-4 rounded-lg bg-white/50 dark:bg-black/20 border border-gray-200/50 dark:border-neutral-800/50">
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-semibold text-gray-800 dark:text-gray-200 text-sm">Resume Score</span>
-            <span className="font-bold text-blue-600 dark:text-blue-400">{score}/100</span>
-          </div>
-          <div className="w-full bg-gray-200 dark:bg-neutral-700 rounded-full h-2.5 mb-2">
-            <div className="bg-blue-500 h-2.5 rounded-full transition-all" style={{ width: `${score}%` }}></div>
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            {badges.map(badge => (
-              <span key={badge} className="inline-block bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-1 rounded-full border border-green-300/50 dark:bg-green-900/50 dark:text-green-300 dark:border-green-700/50">🏅 {badge}</span>
-            ))}
-          </div>
-        </div>
-        <div className="p-4 rounded-lg bg-white/50 dark:bg-black/20 border border-gray-200/50 dark:border-neutral-800/50">
-          <span className="font-semibold text-gray-800 dark:text-gray-200 text-sm">Challenges</span>
-          <ul className="list-none text-xs mt-2 space-y-1">
-            {challenges.map(c => (
-              <li key={c.id} className={`flex items-center gap-2 ${c.completed ? "text-green-600 dark:text-green-400 font-medium" : "text-gray-600 dark:text-gray-400"}`}>
-                <span>{c.completed ? "✅" : "⬜️"}</span>
-                <span>{c.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
       {/* Template switcher + quick start */}
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <label htmlFor="template-switcher" className="text-sm font-medium text-gray-700 dark:text-gray-300">Template</label>
@@ -866,7 +753,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 
       <div>
           <ResumeProgress formData={formData} />
-          <form onSubmit={handleFormSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleFormSubmit} onInput={() => trackFunnelStep("first_field")} className="flex flex-col gap-4">
             <div className="flex items-center justify-between mb-2 flex-wrap gap-3">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Enter Your Details</h2>
               {user && (

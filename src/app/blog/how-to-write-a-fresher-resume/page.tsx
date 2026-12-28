@@ -106,8 +106,8 @@ export default function Post() {
         <li>Exported as a PDF named like <code>Firstname-Lastname-Resume.pdf</code>.</li>
       </ul>
       <p>
-        Once your resume is ready, browse the <Link href="/jobs">fresher jobs board</Link> for entry-level government and
-        private openings, refreshed every day.
+        Once your resume is ready, browse the <Link href="/jobs">fresher jobs board</Link> for entry-level
+        openings and internships, refreshed every day.
       </p>
     </BlogPostLayout>
   );
