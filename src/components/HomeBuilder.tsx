@@ -293,8 +293,12 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     fire();
   }, []);
 
+  // Restore this browser's draft once the session is known, signed in or not: signing in reloads the
+  // page, and the draft written before it must still be there afterwards.
+  const draftRestored = useRef(false);
   useEffect(() => {
-    if (loading || user) return;
+    if (loading || draftRestored.current) return;
+    draftRestored.current = true;
 
     try {
       const rawDraft = localStorage.getItem(LOCAL_DRAFT_KEY);
@@ -332,8 +336,10 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     }
   }, [loading, user]);
 
+  // Keep the draft up to date until it is saved to the account. A resume opened from the account has its
+  // own autosave, so it never overwrites a draft that is waiting here.
   useEffect(() => {
-    if (loading || user) return;
+    if (loading || currentResumeId) return;
 
     try {
       if (!hasDraftContent(selectedTemplate, formData)) {
@@ -357,7 +363,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     } catch {
       // Ignore local storage write failures.
     }
-  }, [loading, user, selectedTemplate, formData, showPreview]);
+  }, [loading, currentResumeId, selectedTemplate, formData, showPreview]);
 
   // Autosave logic - triggers 30 seconds after last change
   useEffect(() => {
@@ -432,8 +438,21 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [user, showPreview, selectedTemplate]);
 
+  const forgetLocalDraft = () => {
+    try {
+      localStorage.removeItem(LOCAL_DRAFT_KEY);
+    } catch {
+      // Ignore local storage cleanup failures.
+    }
+    setHasLocalDraft(false);
+    setLocalDraftSavedAt(null);
+  };
+
   // Handle save success
   const handleSaveSuccess = (resumeId: string, name: string) => {
+    // A first save moves this browser's draft into the account. Saving a resume that was already in the
+    // account leaves any other draft here alone.
+    if (!currentResumeId) forgetLocalDraft();
     setCurrentResumeId(resumeId);
     setCurrentResumeName(name);
     setSaveStatus('saved');
@@ -552,18 +571,11 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   };
 
   const clearLocalDraft = () => {
-    try {
-      localStorage.removeItem(LOCAL_DRAFT_KEY);
-    } catch {
-      // Ignore local storage cleanup failures.
-    }
-
+    forgetLocalDraft();
     setSelectedTemplate(null);
     setFormData(createEmptyFormData());
     setShowPreview(false);
     setShowBuilder(false);
-    setHasLocalDraft(false);
-    setLocalDraftSavedAt(null);
   };
 
   const fillWithExample = () => {
@@ -777,10 +789,10 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                   {currentResumeId && <ShareResumeLink resumeId={currentResumeId} />}
                 </div>
               )}
-              {!user && (
+              {(!user || (hasLocalDraft && !currentResumeId)) && (
                 <div className="flex items-center gap-2 flex-wrap justify-end text-xs">
                   <span className="rounded-full border border-amber-200/80 bg-amber-50/80 px-3 py-1.5 text-amber-800 dark:border-amber-800/60 dark:bg-amber-900/30 dark:text-amber-200">
-                    Saved only in this browser{localDraftSavedAt ? ` • updated ${new Date(localDraftSavedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}. Sign in to sync across devices.
+                    Saved only in this browser{localDraftSavedAt ? ` • updated ${new Date(localDraftSavedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}. {user ? "Press Save Resume to keep it in your account." : "Sign in to sync across devices."}
                   </span>
                   {hasLocalDraft && (
                     <button

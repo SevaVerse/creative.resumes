@@ -69,7 +69,7 @@ Goal: reduce first-visit friction and improve activation.
 - Dependencies: E1-S1
 
 ### Story E1-S5: Local draft import after login
-- Status: `todo`
+- Status: `in-progress`
 - Priority: `P1`
 - Owner: Frontend + DB
 - Description: Offer one-click import of local draft into authenticated account.

@@ -381,8 +381,9 @@ export default function PrivacyPage() {
                     localStorage
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    Your resume draft while you&apos;re signed out, kept on this device
-                    until you clear it or save it to your account, plus two small flags
+                    Your resume draft, kept on this device until you clear it or save it
+                    to your account. That holds whether or not you&apos;re signed in, so clear
+                    it on a shared computer. There are also two small flags
                     that remember whether you closed the welcome tour and the support
                     message.
                   </p>
