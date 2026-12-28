@@ -1,10 +1,10 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience, toLines } from "./templates/shared";
+import { Bullets, ExtraSections, dateRange, hasExperience, toLines } from "./templates/shared";
 
 // Developer: clean tech look with monospace accents, a skills chip strip near the top and projects up front.
 export default function DeveloperTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, personalDetails, declaration,
 }: ResumeData) {
   const contact = [email, phone, website, linkedin].filter(Boolean);
   const skillNames = skills?.map((s) => s.name).filter(Boolean) ?? [];
@@ -87,6 +87,13 @@ export default function DeveloperTemplate({
             <Bullets text={certifications} className="text-[13px] leading-relaxed marker:text-sky-500" />
           </section>
         )}
+        <ExtraSections
+          name={name}
+          personalDetails={personalDetails}
+          declaration={declaration}
+          textClass="text-[13px]"
+          section={(title, body) => <section><Heading>{title}</Heading>{body}</section>}
+        />
       </div>
     </div>
   );

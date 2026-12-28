@@ -1,10 +1,10 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience, toLines } from "./templates/shared";
+import { Bullets, ExtraSections, dateRange, hasExperience, toLines } from "./templates/shared";
 
 // Nordic: airy Scandinavian layout with section labels in a narrow left column. Low ink, ATS-friendly.
 export default function NordicTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, personalDetails, declaration,
 }: ResumeData) {
   const contact = [email, phone, linkedin, website].filter(Boolean);
   const skillNames = skills?.map((s) => s.name).filter(Boolean) ?? [];
@@ -77,6 +77,13 @@ export default function NordicTemplate({
           <Bullets text={certifications} className="text-[13px] leading-relaxed marker:text-stone-400" />
         </Row>
       )}
+      <ExtraSections
+        name={name}
+        personalDetails={personalDetails}
+        declaration={declaration}
+        textClass="text-[13px]"
+        section={(title, body) => <Row label={title}>{body}</Row>}
+      />
     </div>
   );
 }

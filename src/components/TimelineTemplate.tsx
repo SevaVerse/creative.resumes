@@ -1,10 +1,10 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, hasExperience, toLines, ProfilePhoto } from "./templates/shared";
+import { Bullets, ExtraSections, ProfilePhoto, hasExperience, toLines } from "./templates/shared";
 
 // Timeline: emerald accents, dates in a left gutter with a vertical career line; right rail for skills.
 export default function TimelineTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl, personalDetails, declaration,
 }: ResumeData) {
   const contact = [email, phone, website, linkedin].filter(Boolean);
   const items = experiences?.filter((e) => e.title || e.company || e.details) ?? [];
@@ -67,6 +67,13 @@ export default function TimelineTemplate({
               <Bullets text={projects} className="text-[12.5px] leading-relaxed" />
             </section>
           )}
+          <ExtraSections
+            name={name}
+            personalDetails={personalDetails}
+            declaration={declaration}
+            textClass="text-[12.5px]"
+            section={(title, body) => <section><Heading>{title}</Heading>{body}</section>}
+          />
         </main>
 
         <aside className="flex flex-col gap-6 rounded-xl bg-emerald-50/60 p-5 self-start">

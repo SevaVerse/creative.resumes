@@ -1,11 +1,11 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience } from "./templates/shared";
+import { Bullets, ExtraSections, dateRange, hasExperience } from "./templates/shared";
 
 // ATS Classic: plain single column, standard headings, no graphics or colour.
 // Optimised for applicant tracking systems used by large employers and job portals.
 export default function AtsClassicTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, personalDetails, declaration,
 }: ResumeData) {
   const contact = [email, phone, linkedin, website].filter(Boolean);
   const skillNames = skills?.map((s) => s.name).filter(Boolean) ?? [];
@@ -64,6 +64,13 @@ export default function AtsClassicTemplate({
           <Bullets text={certifications} className="text-[13px] leading-snug" />
         </Section>
       )}
+      <ExtraSections
+        name={name}
+        personalDetails={personalDetails}
+        declaration={declaration}
+        textClass="text-[13px]"
+        section={(title, body) => <Section title={title}>{body}</Section>}
+      />
     </div>
   );
 }

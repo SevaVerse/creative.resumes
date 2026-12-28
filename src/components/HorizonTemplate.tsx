@@ -1,10 +1,10 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience, toLines, ProfilePhoto } from "./templates/shared";
+import { Bullets, ExtraSections, ProfilePhoto, dateRange, hasExperience, toLines } from "./templates/shared";
 
 // Horizon: deep teal sidebar with initials monogram (or photo) and contact details; light main column.
 export default function HorizonTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl, personalDetails, declaration,
 }: ResumeData) {
   const contact: { label: string; value: string }[] = [
     { label: "Email", value: email },
@@ -128,6 +128,13 @@ export default function HorizonTemplate({
             </ul>
           </section>
         )}
+        <ExtraSections
+          name={name}
+          personalDetails={personalDetails}
+          declaration={declaration}
+          textClass="text-[12.5px]"
+          section={(title, body) => <section><MainHeading>{title}</MainHeading>{body}</section>}
+        />
       </main>
     </div>
   );

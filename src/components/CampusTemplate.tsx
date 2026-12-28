@@ -1,11 +1,11 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience, toLines } from "./templates/shared";
+import { Bullets, ExtraSections, dateRange, hasExperience, toLines } from "./templates/shared";
 
 // Campus / Fresher: education and projects first, internships next.
 // Single column and ATS-safe; designed for students and recent graduates.
 export default function CampusTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, personalDetails, declaration,
 }: ResumeData) {
   const contact = [phone, email, linkedin, website].filter(Boolean);
   const skillNames = skills?.map((s) => s.name).filter(Boolean) ?? [];
@@ -44,7 +44,7 @@ export default function CampusTemplate({
 
       {skillNames.length > 0 && (
         <section className="mb-4">
-          <Heading>Technical Skills</Heading>
+          <Heading>Skills</Heading>
           <p className="text-[13px] leading-relaxed">{skillNames.join(" • ")}</p>
         </section>
       )}
@@ -82,6 +82,13 @@ export default function CampusTemplate({
           <Bullets text={certifications} className="text-[13px] leading-relaxed" />
         </section>
       )}
+      <ExtraSections
+        name={name}
+        personalDetails={personalDetails}
+        declaration={declaration}
+        textClass="text-[13px]"
+        section={(title, body) => <section className="mt-4"><Heading>{title}</Heading>{body}</section>}
+      />
     </div>
   );
 }

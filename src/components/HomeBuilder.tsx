@@ -1,5 +1,5 @@
 "use client";
-import type { ExperienceItem, SkillItem } from "@/types/resume";
+import { isSampleId, type Declaration, type ExperienceItem, type PersonalDetail, type SampleId, type SkillItem } from "@/types/resume";
 
 type FormData = {
   name: string;
@@ -15,6 +15,8 @@ type FormData = {
   projects: string;
   profilePicture?: File;
   profilePictureUrl: string;
+  personalDetails: PersonalDetail[];
+  declaration: Declaration | null;
 };
 
 type LocalDraft = {
@@ -22,11 +24,15 @@ type LocalDraft = {
   formData: FormData;
   showPreview: boolean;
   savedAt: string;
+  /** The sample this draft started from, if any. */
+  sampleId?: SampleId | null;
 };
 type TabsPreviewProps = {
   formData: FormData;
+  sampleId: SampleId | null;
   initialTemplate: string | null;
   onExport: (tpl: string) => void | Promise<void>;
+  onExportWord: (tpl: string) => void | Promise<void>;
   onEdit: () => void;
   onTemplateChange?: (tpl: string) => void;
   isExporting?: boolean;
@@ -36,7 +42,7 @@ function ExportButton({ onClick, isExporting, compact = false, fullWidth = false
   return (
     <button
       data-export-button
-      className={`bg-blue-600 hover:bg-blue-700 text-white font-semibold ${compact ? "px-4 py-2 text-sm" : fullWidth ? "flex-1 justify-center px-6 py-3" : "px-6 py-2"} rounded-lg transition print:hidden disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg`}
+      className={`bg-blue-600 hover:bg-blue-700 text-white font-semibold ${compact ? "px-4 py-2 text-sm" : fullWidth ? "flex-1 justify-center whitespace-nowrap px-3 py-3" : "px-6 py-2"} rounded-lg transition print:hidden disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg`}
       onClick={onClick}
       disabled={isExporting}
       title="Download PDF (Ctrl+E)"
@@ -48,7 +54,7 @@ function ExportButton({ onClick, isExporting, compact = false, fullWidth = false
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          Generating PDF...
+          {fullWidth ? "Making PDF..." : "Generating PDF..."}
         </>
       ) : (
         "Download PDF"
@@ -57,8 +63,23 @@ function ExportButton({ onClick, isExporting, compact = false, fullWidth = false
   );
 }
 
+/** The Word copy is made in the browser, in one plain layout whichever template is chosen. */
+function WordButton({ onClick, className, children }: { onClick: () => void; className: string; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      data-word-button
+      onClick={onClick}
+      title="Download an editable Word file (plain layout, no photo)"
+      className={`rounded-lg border border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 font-semibold transition print:hidden ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
 // Tabbed full-size preview for all templates
-function TabsPreview({ formData, initialTemplate, onExport, onEdit, onTemplateChange, isExporting = false }: TabsPreviewProps) {
+function TabsPreview({ formData, sampleId, initialTemplate, onExport, onExportWord, onEdit, onTemplateChange, isExporting = false }: TabsPreviewProps) {
   const [tab, setTab] = useState<string>(getTemplateMeta(initialTemplate).id);
   const tpl = getTemplateMeta(tab);
   const TemplateComponent = tpl.Component;
@@ -96,9 +117,11 @@ function TabsPreview({ formData, initialTemplate, onExport, onEdit, onTemplateCh
             >
               Edit Details
             </button>
+            <WordButton className="px-6 py-2" onClick={() => onExportWord(tpl.id)}>Download Word</WordButton>
             <ExportButton onClick={() => onExport(tpl.id)} isExporting={isExporting} />
           </div>
         </div>
+        <SampleNotice data={formData} sampleId={sampleId} />
         <div className="bg-white dark:bg-white/90 p-4 rounded-lg shadow-inner">
           <TemplateComponent {...formData} />
         </div>
@@ -106,15 +129,16 @@ function TabsPreview({ formData, initialTemplate, onExport, onEdit, onTemplateCh
       {/* Phones: Edit and Download stay on screen however long the resume is. */}
       <div
         data-preview-bar
-        className="sm:hidden print:hidden fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="sm:hidden print:hidden fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <button
           type="button"
-          className="shrink-0 bg-gray-200 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 font-semibold px-4 py-3 rounded-lg"
+          className="shrink-0 bg-gray-200 dark:bg-neutral-800 text-gray-700 dark:text-gray-200 font-semibold px-3 py-3 rounded-lg"
           onClick={onEdit}
         >
           Edit
         </button>
+        <WordButton className="shrink-0 px-3 py-3" onClick={() => onExportWord(tpl.id)}>Word</WordButton>
         <ExportButton fullWidth onClick={() => onExport(tpl.id)} isExporting={isExporting} />
       </div>
     </div>
@@ -127,6 +151,10 @@ import ResumeTemplates from "../components/ResumeTemplates";
 import ScaledPreview from "@/components/ScaledPreview";
 import { TEMPLATE_COUNT, TEMPLATE_LIST, carbonFootprint, carbonScore, getTemplateMeta } from "@/components/templates/registry";
 import { SAMPLE_FRESHER } from "@/components/templates/sampleData";
+import { EDITABLE_SAMPLES } from "@/data/editableSamples";
+import { isUntouchedSample, sampleLeftovers } from "@/lib/sampleDraft";
+import SampleNotice from "@/components/SampleNotice";
+import OptionalSections from "@/components/OptionalSections";
 import BuyMeCoffee from "../components/BuyMeCoffee";
 import { AIRewriter } from "../components/AIRewriter";
 import { useAuth } from "@/components/AuthProvider";
@@ -184,6 +212,8 @@ function createEmptyFormData(): FormData {
     projects: "",
     profilePicture: undefined,
     profilePictureUrl: "",
+    personalDetails: [],
+    declaration: null,
   };
 }
 
@@ -214,8 +244,22 @@ function hasDraftContent(selectedTemplate: string | null, formData: FormData): b
       (experience.endDate || "").trim() ||
       experience.details.trim()
     ) ||
-    formData.skills.some((skill) => skill.name.trim())
+    formData.skills.some((skill) => skill.name.trim()) ||
+    formData.personalDetails.some((detail) => detail.value.trim()) ||
+    formData.declaration
   );
+}
+
+/** Offers a finished file to the visitor. The address is released later because some phones read it late. */
+function saveFile(blob: Blob, filename: string) {
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
 }
 
 /** Builder UI. `landingContent` is server-rendered SEO copy shown only on the landing view. */
@@ -241,6 +285,11 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   const [hasLocalDraft, setHasLocalDraft] = useState(false);
   const [localDraftSavedAt, setLocalDraftSavedAt] = useState<string | null>(null);
 
+  // The sample the form started from, and one asked for by link while a draft is already here.
+  const [sampleId, setSampleId] = useState<SampleId | null>(null);
+  const [pendingSample, setPendingSample] = useState<SampleId | null>(null);
+  const [openingSample, setOpeningSample] = useState(false);
+
   // Resume upload state
   const [showUploader, setShowUploader] = useState(false);
 
@@ -255,9 +304,19 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   // Deep link: /?template=campus opens the builder with that template (used by /jobs).
   // Stored in a ref so the local-draft restore below does not override it.
   const deepLinkTemplate = useRef<string | null>(null);
+  // /?sample=bcom-accounts opens a filled-in sample instead. It waits for the draft check below, so it
+  // can never replace a draft without asking.
+  const deepLinkSample = useRef<SampleId | null>(null);
   useEffect(() => {
     try {
-      const requested = new URLSearchParams(window.location.search).get("template");
+      const params = new URLSearchParams(window.location.search);
+      const sample = params.get("sample");
+      if (isSampleId(sample)) {
+        deepLinkSample.current = sample;
+        setOpeningSample(true);
+        return;
+      }
+      const requested = params.get("template");
       if (requested && TEMPLATE_LIST.some((t) => t.id === requested)) {
         deepLinkTemplate.current = requested;
         setSelectedTemplate(requested);
@@ -293,6 +352,18 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     fire();
   }, []);
 
+  const openSample = (id: SampleId) => {
+    const sample = EDITABLE_SAMPLES[id];
+    setFormData({ ...createEmptyFormData(), ...structuredClone(sample.data) } as FormData);
+    setSelectedTemplate(sample.template);
+    setSampleId(id);
+    setPendingSample(null);
+    setShowPreview(false);
+    setShowBuilder(true);
+    trackFunnelStep("sample_open", id);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
   // Restore this browser's draft once the session is known, signed in or not: signing in reloads the
   // page, and the draft written before it must still be there afterwards.
   const draftRestored = useRef(false);
@@ -300,11 +371,23 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     if (loading || draftRestored.current) return;
     draftRestored.current = true;
 
+    const requestedSample = deepLinkSample.current;
+    if (requestedSample) {
+      setOpeningSample(false);
+      // Drop ?sample= from the address, so a reload brings back the edited copy and not this question.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("sample");
+      window.history.replaceState(null, "", url);
+    }
+    /** Opens the requested sample. Only for when there is nothing of the visitor's own to lose. */
+    const openRequested = () => { if (requestedSample) openSample(requestedSample); };
+
     try {
       const rawDraft = localStorage.getItem(LOCAL_DRAFT_KEY);
       if (!rawDraft) {
         setHasLocalDraft(false);
         setLocalDraftSavedAt(null);
+        openRequested();
         return;
       }
 
@@ -313,26 +396,41 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         localStorage.removeItem(LOCAL_DRAFT_KEY);
         setHasLocalDraft(false);
         setLocalDraftSavedAt(null);
+        openRequested();
         return;
       }
 
-      setFormData({
+      const restored: FormData = {
         ...createEmptyFormData(),
         ...draft.formData,
         profilePicture: undefined,
         profilePictureUrl: draft.formData.profilePictureUrl || "",
-      });
+      };
+      const restoredSample = isSampleId(draft.sampleId) ? draft.sampleId : null;
+      if (requestedSample) {
+        const nothingToLose = !hasDraftContent(null, restored) || (restoredSample !== null && isUntouchedSample(restored, restoredSample));
+        if (nothingToLose) {
+          openRequested();
+          return;
+        }
+        // Keep the draft in place underneath, and ask.
+        setPendingSample(requestedSample);
+      }
+
+      setFormData(restored);
+      setSampleId(restoredSample);
       const restoredTemplate = deepLinkTemplate.current
         ?? (typeof draft.selectedTemplate === "string" ? draft.selectedTemplate : null);
       setSelectedTemplate(restoredTemplate);
       setShowPreview(Boolean(draft.showPreview && draft.selectedTemplate && !deepLinkTemplate.current));
-      setShowBuilder(Boolean(restoredTemplate));
+      setShowBuilder(Boolean(restoredTemplate) || Boolean(requestedSample));
       setHasLocalDraft(true);
       setLocalDraftSavedAt(typeof draft.savedAt === "string" ? draft.savedAt : null);
     } catch {
       localStorage.removeItem(LOCAL_DRAFT_KEY);
       setHasLocalDraft(false);
       setLocalDraftSavedAt(null);
+      openRequested();
     }
   }, [loading, user]);
 
@@ -355,6 +453,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         formData: toSerializableFormData(formData),
         showPreview,
         savedAt,
+        sampleId,
       };
 
       localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify(draft));
@@ -363,7 +462,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     } catch {
       // Ignore local storage write failures.
     }
-  }, [loading, currentResumeId, selectedTemplate, formData, showPreview]);
+  }, [loading, currentResumeId, selectedTemplate, formData, showPreview, sampleId]);
 
   // Autosave logic - triggers 30 seconds after last change
   useEffect(() => {
@@ -466,7 +565,9 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     setCurrentResumeName(resume.name);
     setShowBuilder(true);
     setSelectedTemplate(resume.template);
-    setFormData(resume.data as typeof formData);
+    // Resumes saved before a field existed don't have it, so start from the empty form.
+    setFormData({ ...createEmptyFormData(), ...(resume.data as Partial<FormData>) });
+    setSampleId(null);
     setSaveStatus('saved');
     setLastSaved(new Date(resume.last_edited_at));
     hasUnsavedChanges.current = false;
@@ -567,11 +668,13 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   };
 
   const goToLanding = () => {
+    setPendingSample(null);
     setShowBuilder(false);
   };
 
   const clearLocalDraft = () => {
     forgetLocalDraft();
+    setSampleId(null);
     setSelectedTemplate(null);
     setFormData(createEmptyFormData());
     setShowPreview(false);
@@ -580,7 +683,24 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 
   const fillWithExample = () => {
     if (hasDraftContent(null, formData) && !confirm("Replace your current details with example content?")) return;
-    setFormData({ ...createEmptyFormData(), ...SAMPLE_FRESHER, certifications: SAMPLE_FRESHER.certifications || "", projects: SAMPLE_FRESHER.projects || "", profilePictureUrl: "" });
+    setSampleId(null);
+    setFormData({ ...createEmptyFormData(), ...SAMPLE_FRESHER, certifications: SAMPLE_FRESHER.certifications || "", projects: SAMPLE_FRESHER.projects || "", profilePictureUrl: "", personalDetails: [], declaration: null });
+  };
+
+  /** Counts a sample only when it was edited: the untouched original says nothing about its use. */
+  const countSampleDownload = () => {
+    if (sampleId && !isUntouchedSample(formData, sampleId)) trackFunnelStep("sample_download", sampleId);
+  };
+
+  const exportWord = async (tpl: string) => {
+    try {
+      const [{ buildResumeDocx, DOCX_MIME }, { toResumeData }] = await Promise.all([import("@/lib/word/resumeDocx"), import("@/lib/resumeData")]);
+      saveFile(new Blob([buildResumeDocx(toResumeData(formData), tpl === "campus")], { type: DOCX_MIME }), "resume.docx");
+      trackFunnelStep("word_download");
+      countSampleDownload();
+    } catch {
+      alert("Could not make the Word file. Please check your connection and try again.");
+    }
   };
 
   const exportPdf = async (tpl: string) => {
@@ -594,17 +714,10 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         body: JSON.stringify({ ...formData, profilePicture: undefined, selectedTemplate: tpl }),
       });
       if (res.ok) {
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `resume-${tpl}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
+        saveFile(await res.blob(), `resume-${tpl}.pdf`);
         // The public download count is kept server-side by /api/export-pdf; this is only the funnel step.
         trackFunnelStep("pdf_download");
+        countSampleDownload();
       } else {
         const error = await res.json().catch(() => ({ error: "Failed to export PDF" }));
         alert(error.error || "Failed to export PDF.");
@@ -623,7 +736,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       <Onboarding />
       <main className="w-full max-w-6xl flex flex-col items-center gap-6">
         {/* Landing page */}
-        {!showBuilder && (
+        {openingSample && <p role="status" className="z-10 my-24 text-gray-700 dark:text-gray-300">Opening the sample…</p>}
+        {!showBuilder && !openingSample && (
           <div className="z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-4 w-full max-w-6xl">
             {/* Left Column: Hero Text */}
             <div className="text-center md:text-left">
@@ -719,13 +833,35 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
           </div>
         )}
 
-        {showBuilder && !selectedTemplate && (
+        {/* A sample was asked for by link, but there is a resume here already. Nothing changes until they choose. */}
+        {pendingSample && (
+          <section aria-labelledby="keep-or-replace" data-sample-choice className="z-10 w-full max-w-xl mt-6 p-6 rounded-xl border border-gray-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex flex-col gap-4">
+            <h1 id="keep-or-replace" className="text-xl font-bold text-gray-900 dark:text-white">You already have a resume in this browser</h1>
+            <p className="text-gray-700 dark:text-gray-300">
+              {formData.name.trim() ? <>It&apos;s in the name of <strong>{formData.name.trim()}</strong>. </> : null}
+              Opening the “{EDITABLE_SAMPLES[pendingSample].label}” sample would replace it, and that can&apos;t be undone.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button type="button" onClick={() => setPendingSample(null)} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-3 rounded-lg">
+                Keep my resume
+              </button>
+              <button type="button" onClick={() => openSample(pendingSample)} className="border border-gray-300 dark:border-neutral-700 text-gray-800 dark:text-gray-200 font-semibold px-5 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-800">
+                Replace it with the sample
+              </button>
+            </div>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Want both? Keep yours and download it first, then open the sample again.
+            </p>
+          </section>
+        )}
+
+        {showBuilder && !pendingSample && !selectedTemplate && (
           <ResumeTemplates onSelect={setSelectedTemplate} />
         )}
 
         {/* After template selection: show builder */}
         
-      {showBuilder && selectedTemplate && !showPreview && (
+      {showBuilder && !pendingSample && selectedTemplate && !showPreview && (
   <div className="z-10 w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
     {/* Left: editor */}
     <div className="w-full p-6 md:p-8 rounded-xl border border-gray-200/80 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/50 backdrop-blur-sm">
@@ -764,7 +900,9 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       </p>
 
       <div>
-          <ResumeProgress formData={formData} />
+          <SampleNotice data={formData} sampleId={sampleId} />
+          {/* A sample fills every section, so the bar would call someone else's resume finished. */}
+          {!(sampleId && sampleLeftovers(formData, sampleId).length > 0) && <ResumeProgress formData={formData} />}
           <form onSubmit={handleFormSubmit} onInput={() => trackFunnelStep("first_field")} className="flex flex-col gap-4">
             <div className="flex items-center justify-between mb-2 flex-wrap gap-3">
               <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Enter Your Details</h2>
@@ -833,6 +971,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                   <div className="mt-4 p-6 bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-lg">
                     <ResumeUploader 
                       onResumeImported={(parsedResume) => {
+                        setSampleId(null);
                         setFormData({
                           name: parsedResume.name || formData.name,
                           email: parsedResume.email || formData.email,
@@ -847,6 +986,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                           projects: parsedResume.projects || formData.projects,
                           profilePicture: formData.profilePicture,
                           profilePictureUrl: formData.profilePictureUrl,
+                          personalDetails: formData.personalDetails,
+                          declaration: formData.declaration,
                         });
                         hasUnsavedChanges.current = true;
                         setShowUploader(false);
@@ -962,6 +1103,13 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                 />
               </div>
             </div>
+
+            <OptionalSections
+              details={formData.personalDetails}
+              declaration={formData.declaration}
+              onDetails={(personalDetails) => setFormData((prev) => ({ ...prev, personalDetails }))}
+              onDeclaration={(declaration) => setFormData((prev) => ({ ...prev, declaration }))}
+            />
             <div>
               <label className="block mb-1 font-medium text-sm text-gray-800 dark:text-gray-200">Profile Picture</label>
               <input type="file" name="profilePicture" accept="image/*" className="block w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-100/80 file:text-blue-700 hover:file:bg-blue-200/80 dark:file:bg-blue-900/50 dark:file:text-blue-300 dark:hover:file:bg-blue-900/80" onChange={handleFieldChange} />
@@ -979,7 +1127,10 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
             <p className="text-sm font-semibold text-gray-900 dark:text-white">Live preview · {activeTemplate.label}</p>
             <p className="text-xs text-gray-500 dark:text-gray-400">Updates as you type</p>
           </div>
-          <ExportButton compact onClick={() => exportPdf(activeTemplate.id)} isExporting={isExporting} />
+          <div className="flex gap-2">
+            <WordButton className="px-3 py-2 text-sm" onClick={() => exportWord(activeTemplate.id)}>Word</WordButton>
+            <ExportButton compact onClick={() => exportPdf(activeTemplate.id)} isExporting={isExporting} />
+          </div>
         </div>
         <div className="rounded-lg bg-gray-100 dark:bg-neutral-800 p-3 max-h-[calc(100vh-11rem)] overflow-y-auto">
           <div className="shadow-md">
@@ -994,20 +1145,22 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 )}
 
 {/* Show resume preview after form submit */}
-{showBuilder && selectedTemplate && showPreview && (
+{showBuilder && !pendingSample && selectedTemplate && showPreview && (
   <div className="w-full mt-8 flex flex-col items-center">
     <TabsPreview
       formData={formData}
+      sampleId={sampleId}
       initialTemplate={selectedTemplate}
       onTemplateChange={setSelectedTemplate}
       onExport={exportPdf}
+      onExportWord={exportWord}
       onEdit={() => setShowPreview(false)}
       isExporting={isExporting}
     />
   </div>
 )}
 
-        {!showBuilder && landingContent}
+        {!showBuilder && !openingSample && landingContent}
 
 
       </main>

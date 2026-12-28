@@ -1,5 +1,6 @@
 // Privacy-preserving, first-party event counts (no third-party trackers).
 import type { AnalyticsEventType } from '@/types/database'
+import type { SampleId } from '@/types/resume'
 import { funnelMetadata, landingPage, type FunnelStep } from '@/lib/funnel'
 
 export async function trackEvent(
@@ -43,10 +44,11 @@ export function recordLanding(): void {
 const counted = new Set<FunnelStep>()
 
 /**
- * Counts one of the six builder steps, at most once per tab visit. Sends only the step, the landing page
- * and phone or desktop: never anything typed, no visitor id, and no account (see /api/analytics).
+ * Counts one of the builder steps, at most once per tab visit. Sends only the step, the landing page,
+ * phone or desktop, and for the two sample steps which sample it was: never anything typed, no visitor
+ * id, and no account (see /api/analytics).
  */
-export function trackFunnelStep(step: FunnelStep): void {
+export function trackFunnelStep(step: FunnelStep, sample?: SampleId): void {
   if (typeof window === 'undefined' || counted.has(step)) return
   counted.add(step)
   if (process.env.NEXT_PUBLIC_ENABLE_METRICS === 'false') return
@@ -60,7 +62,7 @@ export function trackFunnelStep(step: FunnelStep): void {
     // Storage blocked: count once per page load.
   }
   const device = window.innerWidth <= PHONE_MAX_WIDTH ? 'phone' : 'desktop'
-  void trackEvent(step, funnelMetadata({ landing, device }))
+  void trackEvent(step, funnelMetadata({ landing, device, sample }))
 }
 
 export async function trackAIRewrite(fieldType: string, tone?: string): Promise<void> {

@@ -79,7 +79,7 @@ export function ShareResumeLink({ resumeId }: { resumeId: string }) {
                 <p className="text-sm text-gray-600 dark:text-gray-300">
                   Anyone with this link can view the latest saved version until{" "}
                   <strong>{new Date(share.expires_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</strong>.
-                  {share.hide_contact ? " Email and phone are hidden." : " Email and phone are visible."}
+                  {share.hide_contact ? " Email, phone and personal details are hidden." : " Email, phone and any personal details are visible."}
                   {share.indexable ? " Search engines may list it." : " Hidden from search engines."}
                 </p>
                 <div className="flex gap-2">
@@ -106,7 +106,7 @@ export function ShareResumeLink({ resumeId }: { resumeId: string }) {
                 </label>
                 <label className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
                   <input type="checkbox" checked={hideContact} onChange={(e) => setHideContact(e.target.checked)} />
-                  Hide my email and phone number
+                  Hide my email, phone number and personal details
                 </label>
                 <label className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200">
                   <input type="checkbox" checked={indexable} onChange={(e) => setIndexable(e.target.checked)} />

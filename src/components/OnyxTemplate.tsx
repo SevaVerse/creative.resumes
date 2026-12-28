@@ -1,5 +1,6 @@
 import React from "react";
-import { ProfilePhoto } from "./templates/shared";
+import type { Declaration, PersonalDetail } from "@/types/resume";
+import { ExtraSections, ProfilePhoto } from "./templates/shared";
 
 // This is a simplified and adapted version of the Onyx template from tbakerx/react-resume-template
 // For a full-featured version, you may want to further style and modularize this component.
@@ -27,6 +28,8 @@ type OnyxTemplateProps = {
   certifications?: string;
   projects?: string;
   profilePictureUrl?: string;
+  personalDetails?: PersonalDetail[];
+  declaration?: Declaration | null;
 };
 
 export default function OnyxTemplate({
@@ -42,6 +45,8 @@ export default function OnyxTemplate({
   certifications,
   projects,
   profilePictureUrl,
+  personalDetails,
+  declaration,
 }: OnyxTemplateProps) {
   return (
     <div className="w-full max-w-4xl mx-auto bg-white shadow-2xl rounded-2xl overflow-hidden border border-gray-200 flex" style={{ fontFamily: 'Inter, Segoe UI, Arial, sans-serif', fontSize: '12pt' }}>
@@ -133,6 +138,18 @@ export default function OnyxTemplate({
             <div className="text-sm mt-2 whitespace-pre-line text-gray-800 leading-relaxed">{projects}</div>
           </section>
         )}
+        <ExtraSections
+          name={name}
+          personalDetails={personalDetails}
+          declaration={declaration}
+          textClass="text-sm text-gray-800"
+          section={(title, body) => (
+            <section className="mt-8">
+              <div className="font-bold text-base uppercase mb-2 tracking-wider text-gray-900 border-b border-gray-200 pb-1">{title}</div>
+              {body}
+            </section>
+          )}
+        />
       </main>
     </div>
   );

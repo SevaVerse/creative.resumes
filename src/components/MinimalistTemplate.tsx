@@ -1,4 +1,6 @@
 import React from "react";
+import type { Declaration, PersonalDetail } from "@/types/resume";
+import { ExtraSections } from "./templates/shared";
 
 // जय श्री राम - Blessed template
 type ExperienceItem = {
@@ -23,6 +25,8 @@ type MinimalistTemplateProps = {
   skills: SkillItem[];
   certifications?: string;
   projects?: string;
+  personalDetails?: PersonalDetail[];
+  declaration?: Declaration | null;
 };
 
 export default function MinimalistTemplate({
@@ -37,6 +41,8 @@ export default function MinimalistTemplate({
   skills,
   certifications,
   projects,
+  personalDetails,
+  declaration,
 }: MinimalistTemplateProps) {
   const contactParts = [email, phone, website, linkedin].filter(Boolean);
   return (
@@ -105,6 +111,18 @@ export default function MinimalistTemplate({
           <p className="text-sm leading-relaxed whitespace-pre-line">{projects}</p>
         </section>
       )}
+      <ExtraSections
+        name={name}
+        personalDetails={personalDetails}
+        declaration={declaration}
+        textClass="text-sm"
+        section={(title, body) => (
+          <section className="mt-6">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700 mb-1">{title}</h2>
+            {body}
+          </section>
+        )}
+      />
     </div>
   );
 }

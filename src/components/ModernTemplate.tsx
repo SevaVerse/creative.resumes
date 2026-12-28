@@ -1,10 +1,10 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience, toLines, ProfilePhoto } from "./templates/shared";
+import { Bullets, ExtraSections, ProfilePhoto, dateRange, hasExperience, toLines } from "./templates/shared";
 
 // Modern: bold colour header with a two-column body (main + side rail).
 export default function ModernTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl, personalDetails, declaration,
 }: ResumeData) {
   const contact = [email, phone, website, linkedin].filter(Boolean);
 
@@ -59,6 +59,13 @@ export default function ModernTemplate({
               <Bullets text={projects} className="text-[13px] leading-relaxed text-gray-800" />
             </section>
           )}
+          <ExtraSections
+            name={name}
+            personalDetails={personalDetails}
+            declaration={declaration}
+            textClass="text-[13px]"
+            section={(title, body) => <section><MainHeading>{title}</MainHeading>{body}</section>}
+          />
         </main>
 
         <aside className="col-span-1 flex flex-col gap-6">

@@ -1,5 +1,6 @@
 import React from "react";
-import { ProfilePhoto } from "./templates/shared";
+import type { Declaration, PersonalDetail } from "@/types/resume";
+import { ExtraSections, ProfilePhoto } from "./templates/shared";
 
 interface SubtleElegantTemplateProps {
   name: string;
@@ -21,6 +22,8 @@ interface SubtleElegantTemplateProps {
   certifications?: string;
   projects?: string;
   profilePictureUrl?: string;
+  personalDetails?: PersonalDetail[];
+  declaration?: Declaration | null;
 }
 
 const SubtleElegantTemplate: React.FC<SubtleElegantTemplateProps> = ({
@@ -36,6 +39,8 @@ const SubtleElegantTemplate: React.FC<SubtleElegantTemplateProps> = ({
   certifications,
   projects,
   profilePictureUrl,
+  personalDetails,
+  declaration,
 }) => {
   return (
     <div className="max-w-4xl mx-auto bg-white text-gray-800 font-serif leading-relaxed">
@@ -142,6 +147,18 @@ const SubtleElegantTemplate: React.FC<SubtleElegantTemplateProps> = ({
           <p className="text-gray-700">{projects}</p>
         </section>
       )}
+      <ExtraSections
+        name={name}
+        personalDetails={personalDetails}
+        declaration={declaration}
+        textClass="text-gray-700"
+        section={(title, body) => (
+          <section className="mb-8">
+            <h2 className="text-xl font-light text-gray-800 mb-3 border-b border-gray-100 pb-1">{title}</h2>
+            {body}
+          </section>
+        )}
+      />
     </div>
   );
 };
