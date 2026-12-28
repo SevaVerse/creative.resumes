@@ -1,6 +1,7 @@
 import type React from "react";
 import Link from "next/link";
 import { BLOG_POSTS, formatPostDate, getPost } from "@/lib/blog/posts";
+import { SHARE_IMAGE } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 // Typography for long-form posts without pulling in a prose plugin.
@@ -33,7 +34,7 @@ export default function BlogPostLayout({ slug, children }: { slug: string; child
     author: { "@type": "Person", name: "Seva" },
     publisher: { "@type": "Organization", name: "SecureCV" },
     mainEntityOfPage: `${baseUrl}/blog/${post.slug}`,
-    image: `${baseUrl}/og-image.png`,
+    image: `${baseUrl}${SHARE_IMAGE.url}`,
     keywords: post.keywords.join(", "),
   };
 

@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
   },
   
   trailingSlash: true,
+
+  // The old share picture's address is still in cached link previews and search indexes.
+  async redirects() {
+    return [{ source: "/og-image.png", destination: "/share-card.png", permanent: true }];
+  },
   
   experimental: {
     mdxRs: true,

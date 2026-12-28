@@ -8,7 +8,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { AuthProvider } from "@/components/AuthProvider";
 import { LoginButton } from "@/components/LoginButton";
 import { MobileMenu } from "@/components/MobileMenu";
-import { TEMPLATE_COUNT } from "@/lib/site";
+import { SHARE_IMAGE, TEMPLATE_COUNT } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,21 +44,14 @@ export const metadata: Metadata = {
       `Build a standout resume for free with AI rewrite, a free ATS checker, carbon footprint estimates, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up to build or download, no ads, no paywall.`,
     siteName: "SecureCV",
     locale: "en_US",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "SecureCV — Free AI Resume Builder",
-      },
-    ],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "SecureCV — Free AI Resume Builder | Privacy-First",
     description:
       `Build a standout resume for free with AI rewrite, a free ATS checker, ${TEMPLATE_COUNT} pro templates and daily fresher jobs. No sign-up to build or download, no ads.`,
-    images: ["/og-image.png"],
+    images: [SHARE_IMAGE],
     creator: "@sevadeveer",
   },
   robots: {

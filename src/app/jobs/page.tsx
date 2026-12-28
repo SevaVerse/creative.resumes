@@ -16,6 +16,7 @@ import {
   THIN_LISTING_COUNT,
   type FaqItem,
 } from "@/lib/jobs/seo";
+import { SHARE_IMAGE } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 // Listings are refreshed daily by /api/cron/jobs; the page itself is cached for an hour.
@@ -59,9 +60,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: "/jobs/",
       type: "website",
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Fresher jobs this month on SecureCV" }],
+      images: [SHARE_IMAGE],
     },
-    twitter: { card: "summary_large_image", title: `Fresher Jobs ${when} | SecureCV`, description, images: ["/og-image.png"] },
+    twitter: { card: "summary_large_image", title: `Fresher Jobs ${when} | SecureCV`, description, images: [SHARE_IMAGE] },
   };
 }
 
