@@ -20,6 +20,8 @@ export type ResumeFormat = {
   keywords: string[];
   /** Heading for `sample` (defaults to "Sample"). */
   sampleTitle?: string;
+  /** A line shown with the page's editable samples (src/data/editableSamples.ts). */
+  samplesNote?: string;
   /** More complete filled-in samples, shown after `sample`. All people and places in them are fictional. */
   samples?: { title: string; text: string }[];
   /** Fuller guidance, shown after the samples. */
@@ -153,37 +155,84 @@ Accounts Intern — Sample & Co., Chartered Accountants, Pune, May–Jul 2025
     slug: "government-job",
     title: "Resume Format for Government Jobs in India — Template & Tips",
     h1: "Resume format for government jobs",
-    description: "How to format a resume for government jobs, PSUs and contractual posts in India: what details to include, declaration, document checklist and a sample. Free template.",
-    intro: "Most government recruitments use an online application form, but many posts still ask for a resume or bio-data: contractual and consultant roles, PSU lateral hiring, project positions in institutes, and document verification. These readers check eligibility line by line, so clarity beats design.",
+    description: "Resume format for government jobs in India: when you need one, what to include, a document checklist, and office, research and teaching samples to edit. Free Word and PDF.",
+    intro: "Most permanent government jobs are filled through an exam and an online form, with no resume. You are more likely to need one for contract, project and teaching posts, often along with the office's own form. The people reading it check your eligibility line by line, so clear facts beat design.",
+    samplesNote: "These are our own samples, not official formats, and SecureCV is not linked to any government office. If the notice gives a form or a format, use that one.",
     sections: [
-      { name: "Header", what: "Full name exactly as in your certificates, phone, email and correspondence address." },
-      { name: "Personal details (if asked)", what: "Date of birth, category, nationality and languages known. Include only what the notification requires." },
-      { name: "Educational qualifications", what: "A clear list (or table) of each qualification with board/university, year, subjects and percentage or CGPA." },
-      { name: "Experience", what: "Post, organisation, pay level or scale (for government service), dates and duties — with exact dates, as eligibility often depends on them." },
-      { name: "Skills & certifications", what: "Computer certificates (CCC, O-Level), typing or shorthand speed, and language skills." },
-      { name: "Declaration", what: "A one-line declaration that the information is true, with place, date and signature." },
+      { name: "Header", what: "Full name exactly as in your Class X certificate, a phone number you answer and a plain email address." },
+      { name: "Career objective", what: "The exact post in the notice, then the qualification that makes you eligible for it. Two lines are enough." },
+      { name: "Education", what: "Highest qualification first: subjects, board or university, year, and marks as printed on the marksheet. Give marks obtained and maximum marks if the form asks for them." },
+      { name: "Skills", what: "What the notice asks for: typing speed in English or Hindi, MS Office, lab methods, or the classes and languages you can teach in." },
+      { name: "Project or dissertation (research posts)", what: "The topic, the methods you used and what you found. Leave it out for office and teaching posts." },
+      { name: "Experience", what: "Post, organisation, and exact start and end dates, then your duties. Eligibility can depend on the dates, so they must match your certificates." },
+      { name: "Certificates", what: "CCC or another computer certificate, CTET or a state TET, GATE or NET, with the year." },
+      { name: "Personal details (if asked)", what: "Date of birth, father's or mother's name, nationality, languages and address are the usual ones. Add your category only if the notice asks. Never print Aadhaar, PAN or bank account numbers." },
+      { name: "Declaration (if asked)", what: "One line saying the information is true. Fill in the place and date, and sign it by hand after you have checked every line." },
     ],
-    sample: `EDUCATIONAL QUALIFICATIONS
-B.A. (Economics) — University of Delhi, 2025 — 72.4%
-Class XII (CBSE, Humanities) — 2022 — 85.0%
-Class X (CBSE) — 2020 — 88.6%
+    sampleTitle: "How to write education and experience",
+    sample: `EDUCATION
+B.A. (Economics, Political Science) — ABC Government College, Bhopal, 2022–2025 · 68.4% (1231/1800)
+Class XII, Humanities (CBSE) — 2022 · 81.2% (406/500)
+Class X (CBSE) — 2020 · 79.6% (398/500)
 
-DECLARATION
-I hereby declare that the information given above is true to the best of my knowledge and belief.
-Place: New Delhi        Date: 05/11/2026        (Signature)`,
-    mistakes: [
-      "Name spelt differently from the certificates — it causes trouble at document verification.",
-      "Rounded or missing dates for experience when the post has an experience cut-off.",
-      "Decorative layouts and colours; reviewers prefer a plain, printable page.",
-      "Paying an agent to “prepare” an application — only pay the official fee on the official portal.",
+EXPERIENCE
+Data Entry Assistant (contract) — Sample Public Library, Bhopal, 03/11/2025 – 30/06/2026
+• Entered 9,000+ book and member records in Excel and checked each page against the paper register
+• Scanned 1,200 old files and indexed them by year and subject`,
+    guide: [
+      {
+        heading: "Do you need a resume at all?",
+        bullets: [
+          "Exam and commission recruitments, such as SSC and UPSC: apply through the online form. They don't ask for a resume.",
+          "Contract office and data entry posts: some ask for a CV and their own form together, and some walk-in interviews ask you to bring a CV or a short bio-data.",
+          "Project posts in research institutes: some take a CV by email. Others, including several CSIR and ICMR labs, have their own application form.",
+          "Contract teaching posts: many Kendriya Vidyalayas give their own bio-data form for the walk-in interview. Use the sample to get your details ready, then copy them into that form.",
+          "Public sector companies: this changes from one notice to the next, so go by the one you are answering.",
+        ],
+      },
+      {
+        heading: "Papers to keep ready",
+        paragraphs: ["The notice has the final list. These come up again and again:"],
+        bullets: [
+          "Class X certificate, as proof of your date of birth",
+          "Marksheets and certificates for every qualification you list",
+          "Experience certificates that show your post and exact dates",
+          "Category, EWS or disability certificate, if you are claiming one",
+          "A no objection certificate, if you already have a job and the notice asks for it",
+          "A photo ID and recent passport-size photos",
+          "The originals, plus one set of photocopies that you have signed (self-attested)",
+        ],
+      },
+      {
+        heading: "What we checked",
+        paragraphs: [
+          "We read these recruitment notices in December 2026: National Testing Agency (office assistant), Ministry of Ayush and Karnataka's veterinary university (data entry operators), Department of Justice (scheme staff), ACTREC in Navi Mumbai (office assistant), IISER Kolkata and IIT Kanpur (project staff), CSIR-IICT and ICMR's Jodhpur institute (project staff), Kendriya Vidyalayas in Kharagpur, Kanchrapara and Warangal (contract teachers), and UPSC. Their rules can change, so always read the notice for your own post.",
+        ],
+      },
     ],
-    template: "atsclassic",
+    mistakes: [
+      "Sending only a resume when the notice has its own form. Applications in the wrong format can be rejected.",
+      "Name spelt differently from the certificates, which causes trouble at document verification.",
+      "Rounded or missing dates for experience when the post has an experience cut-off.",
+      "Sidebars, icons and skill bars. A plain page prints and photocopies cleanly.",
+      "Printing Aadhaar, PAN or bank account numbers on a page that many people will handle.",
+      "Paying an agent to “prepare” an application. Pay only the official fee, on the official portal.",
+    ],
+    template: "campus",
     faq: [
-      { q: "Do government jobs need a resume?", a: "Exam-based recruitments use an online form. Contractual, consultant, project and lateral PSU posts often ask for a resume or bio-data with the application." },
-      { q: "Should I add a photo?", a: "Only if the notification asks for one. Online forms collect the photo separately." },
-      { q: "Is a declaration necessary?", a: "It is customary on Indian government applications and costs one line, so include it when applying to government bodies." },
+      { q: "Do government jobs need a resume?", a: "Exam-based recruitments use an online form and don't ask for one. Contract, project and consultant posts often ask for a CV or bio-data, sometimes along with their own form. The notice tells you which." },
+      { q: "Is this an official government resume format?", a: "No. There is no single official format, and SecureCV is not linked to any government office. If the notice gives a format, use that one." },
+      { q: "Should I add a photo?", a: "Only if the notice asks for one. Many forms have a box for it, and walk-in interviews often ask you to bring a passport-size photo." },
+      { q: "Is a declaration necessary?", a: "Only when the notice or form asks for one, and many government forms do. Two of our samples end with one, with the place, date and signature left blank for you." },
+      { q: "Should I write my Aadhaar or PAN number?", a: "No. Keep ID numbers off your resume. If the notice asks for photo ID, attach a copy or show the card itself." },
+      { q: "Can I download the sample in Word?", a: "Yes. Open a sample, change it to your details, then download a Word or PDF copy. It's free and needs no sign-up. The Word copy uses one plain layout that is easy to edit." },
     ],
     keywords: ["resume format for government job", "government job resume", "resume for govt job India", "PSU resume format", "sarkari naukri resume"],
+    related: [
+      { href: "/resume-format/biodata/", label: "Biodata format for a job", text: "For posts that ask for a bio-data and don't give a form." },
+      { href: "/resume-format/fresher/", label: "Resume format for freshers", text: "For company jobs." },
+    ],
+    updated: "2026-12-29",
   },
   {
     slug: "biodata",

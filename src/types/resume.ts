@@ -60,7 +60,14 @@ export function isTemplateId(value: unknown): value is TemplateId {
  * Samples that open in the builder at /?sample=<id>. Their content is in src/data/editableSamples.ts;
  * the ids live here so the usage counts can check one without loading that content.
  */
-export const SAMPLE_IDS = ["bcom-accounts", "bcom-audit", "bcom-banking"] as const;
+export const SAMPLE_IDS = [
+  "bcom-accounts",
+  "bcom-audit",
+  "bcom-banking",
+  "gov-office",
+  "gov-research",
+  "gov-teacher",
+] as const;
 
 export type SampleId = (typeof SAMPLE_IDS)[number];
 

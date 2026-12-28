@@ -101,6 +101,7 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
             <p className="text-gray-700 dark:text-gray-300 max-w-3xl">
               Open the one closest to your job, change it to your details, then download it in Word or PDF. Free, no sign-up.
             </p>
+            {f.samplesNote && <p className="text-gray-700 dark:text-gray-300 max-w-3xl">{f.samplesNote}</p>}
             <ul className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {editable.map((s) => {
                 const Sample = TEMPLATES[s.template].Component;
