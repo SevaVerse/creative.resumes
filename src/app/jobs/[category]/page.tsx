@@ -19,6 +19,7 @@ import {
   monthYear,
   THIN_LISTING_COUNT,
 } from "@/lib/jobs/seo";
+import { SHARE_IMAGE } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 export const revalidate = 3600;
@@ -55,9 +56,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       description,
       url: path,
       type: "website",
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: category.h1 }],
+      images: [SHARE_IMAGE],
     },
-    twitter: { card: "summary_large_image", title: `${category.h1} (${when})`, description, images: ["/og-image.png"] },
+    twitter: { card: "summary_large_image", title: `${category.h1} (${when})`, description, images: [SHARE_IMAGE] },
   };
 }
 

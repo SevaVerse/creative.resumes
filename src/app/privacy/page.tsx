@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy & Transparency",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
       "No ads, no ad trackers. See how SecureCV's privacy-first resume builder handles your data.",
     url: "/privacy",
     type: "article",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "SecureCV Privacy & Transparency" }],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     title: "Privacy & Transparency | SecureCV",

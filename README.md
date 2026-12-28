@@ -1,6 +1,6 @@
 # Creative Resumes - A Privacy-First, AI-Powered Resume Builder
 
-![Creative Resumes Hero Image](https://raw.githubusercontent.com/SevaVerse/creative.resumes/develop/public/og-image.png)
+![Creative Resumes Hero Image](https://raw.githubusercontent.com/SevaVerse/creative.resumes/main/public/share-card.png)
 
 A fast, privacy-first resume builder with professional templates, AI-powered writing assistance, and a focus on user data protection. Build a polished, ATS-friendly resume in minutes, for free.
 

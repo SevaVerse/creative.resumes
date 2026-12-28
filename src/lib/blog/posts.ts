@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/site";
 
 export type BlogPost = {
   slug: string;
@@ -109,13 +110,13 @@ export function postMetadata(slug: string): Metadata {
       publishedTime: post.published,
       modifiedTime: post.updated ?? post.published,
       authors: ["Seva"],
-      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: post.title }],
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      images: ["/og-image.png"],
+      images: [SHARE_IMAGE],
     },
   };
 }

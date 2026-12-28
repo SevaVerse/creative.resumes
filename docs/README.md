@@ -1,6 +1,6 @@
 # SecureCV - Privacy-First Resume Builder
 
-![SecureCV Hero](https://raw.githubusercontent.com/SevaVerse/creative.resumes/develop/public/og-image.png)
+![SecureCV Hero](https://raw.githubusercontent.com/SevaVerse/creative.resumes/main/public/share-card.png)
 
 A fast, privacy-first resume builder with professional templates, AI writing help, and a monthly board of
 entry-level jobs for freshers. **[securecv.co.in](https://securecv.co.in)**

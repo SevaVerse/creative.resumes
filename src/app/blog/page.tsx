@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { BLOG_POSTS, formatPostDate } from "@/lib/blog/posts";
+import { SHARE_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Resume Writing Blog — Guides for Freshers, ATS Tips & Templates",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     description: "Practical resume guides for freshers and professionals. No fluff, no ads.",
     url: "/blog",
     type: "website",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "SecureCV Blog" }],
+    images: [SHARE_IMAGE],
   },
 };
 

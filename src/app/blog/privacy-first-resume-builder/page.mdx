@@ -1,5 +1,5 @@
 import TemplateShowcase from '@/components/TemplateShowcase';
-import { TEMPLATE_COUNT } from '@/lib/site';
+import { SHARE_IMAGE, TEMPLATE_COUNT } from '@/lib/site';
 
 export const metadata = {
   title: "Privacy-First Open Source Resume Builder — Build for Free with AI",
@@ -10,13 +10,13 @@ export const metadata = {
     description: `Build a professional resume with AI rewrite, ${TEMPLATE_COUNT} pro templates, carbon footprint estimates, and instant PDF export. No ads, no ad trackers.`,
     url: "/blog/privacy-first-resume-builder",
     type: "article",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "SecureCV — Privacy-First Resume Builder" }],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Privacy-First Open Source Resume Builder",
     description: `Build a professional resume with AI rewrite, ${TEMPLATE_COUNT} templates, and instant PDF. No ads.`,
-    images: ["/og-image.png"],
+    images: [SHARE_IMAGE],
   },
 };
 
