@@ -222,7 +222,7 @@ Goal: create reliable decision-making instrumentation from acquisition to activa
 - Status: `in-progress`
 - Priority: `P0`
 - Owner: Frontend
-- Description: Track core funnel events end-to-end. Six builder steps are live (`src/lib/funnel.ts`): `builder_open`, `template_select`, `first_field`, `preview_open`, `pdf_download`, `sign_in_press`, with landing page and phone or desktop only.
+- Description: Track core funnel events end-to-end. These builder steps are live (`src/lib/funnel.ts`): `builder_open`, `template_select`, `first_field`, `preview_open`, `pdf_download`, `word_download`, `sign_in_press`, `sample_open`, `sample_download`, with landing page, phone or desktop, and the sample id for the last two.
 - Acceptance criteria:
 1. Events covered: `landing_view`, `cta_start_builder`, `template_selected`, `first_section_completed`, `preview_generated`, `pdf_export_success`, `signup_prompt_shown`, `signup_completed`.
 2. Full happy-path test emits all events.

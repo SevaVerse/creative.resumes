@@ -1,5 +1,6 @@
 import React from "react";
-import { ProfilePhoto } from "./templates/shared";
+import type { Declaration, PersonalDetail } from "@/types/resume";
+import { ExtraSections, ProfilePhoto } from "./templates/shared";
 
 // This is a simplified adaptation inspired by the "react-cv" template (https://github.com/cvluca/react-cv)
 // For a full-featured version, further modularization and styling may be needed.
@@ -27,6 +28,8 @@ type AwesomeCVTemplateProps = {
   certifications?: string;
   projects?: string;
   profilePictureUrl?: string;
+  personalDetails?: PersonalDetail[];
+  declaration?: Declaration | null;
 };
 
 export default function AwesomeCVTemplate({
@@ -42,6 +45,8 @@ export default function AwesomeCVTemplate({
   certifications,
   projects,
   profilePictureUrl,
+  personalDetails,
+  declaration,
 }: AwesomeCVTemplateProps) {
   return (
     <div className="w-full max-w-4xl mx-auto bg-white shadow-2xl rounded-2xl overflow-hidden border border-gray-200 flex" style={{ fontFamily: 'Lato, Arial, sans-serif', fontSize: '12pt' }}>
@@ -138,6 +143,18 @@ export default function AwesomeCVTemplate({
             <div className="text-sm mt-2 whitespace-pre-line text-gray-800 leading-relaxed">{projects}</div>
           </section>
         )}
+        <ExtraSections
+          name={name}
+          personalDetails={personalDetails}
+          declaration={declaration}
+          textClass="text-sm text-gray-800"
+          section={(title, body) => (
+            <section className="mt-8">
+              <div className="font-bold text-base uppercase mb-2 tracking-wider text-[#22223B] border-b border-gray-200 pb-1">{title}</div>
+              {body}
+            </section>
+          )}
+        />
       </main>
     </div>
   );

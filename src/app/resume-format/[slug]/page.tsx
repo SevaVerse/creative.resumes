@@ -6,6 +6,7 @@ import ShareButtons from "@/components/ShareButtons";
 import JobsFaq from "@/components/jobs/JobsFaq";
 import { TEMPLATES } from "@/components/templates/registry";
 import { SAMPLE_EXPERIENCED, SAMPLE_FRESHER } from "@/components/templates/sampleData";
+import { samplesForFormat } from "@/data/editableSamples";
 import { RESUME_FORMATS, getResumeFormat } from "@/data/resumeFormats";
 import { breadcrumbJsonLd, faqJsonLd, jsonLd } from "@/lib/jobs/seo";
 import { ogImageMeta } from "@/lib/ogImage";
@@ -38,7 +39,10 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
   if (!f) notFound();
   const tpl = TEMPLATES[f.template];
   const Tpl = tpl.Component;
-  const sample = tpl.tags.includes("fresher") ? SAMPLE_FRESHER : SAMPLE_EXPERIENCED;
+  const editable = samplesForFormat(f.slug);
+  const sample = editable[0]?.data ?? (tpl.tags.includes("fresher") ? SAMPLE_FRESHER : SAMPLE_EXPERIENCED);
+  // Pages with their own samples open the first one, filled in; the others open the empty template.
+  const builderHref = editable[0] ? `/?sample=${editable[0].id}` : `/?template=${f.template}`;
   const baseUrl = getBaseUrl();
   const path = `/resume-format/${f.slug}/`;
   const others = RESUME_FORMATS.filter((o) => o.slug !== f.slug);
@@ -62,8 +66,18 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">{f.h1}</h1>
           <p className="text-lg text-gray-700 dark:text-gray-200 max-w-3xl">{f.intro}</p>
           <div className="flex flex-wrap gap-3">
-            <Link href={`/?template=${f.template}`} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
-              Start with the {tpl.label} template — free →
+            {editable.length > 0 && (
+              <a href="#samples" className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                Pick a sample to edit ↓
+              </a>
+            )}
+            <Link
+              href={`/?template=${f.template}`}
+              className={editable.length > 0
+                ? "px-5 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-800 dark:text-gray-200 font-semibold"
+                : "px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold"}
+            >
+              {editable.length > 0 ? "Start with a blank form" : `Start with the ${tpl.label} template — free →`}
             </Link>
             {f.downloads && f.downloads.length > 0 && (
               <a href="#download" className="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold">
@@ -80,6 +94,39 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
             </Link>
           </div>
         </header>
+
+        {editable.length > 0 && (
+          <section id="samples" className="flex flex-col gap-3 scroll-mt-20">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Samples you can edit</h2>
+            <p className="text-gray-700 dark:text-gray-300 max-w-3xl">
+              Open the one closest to your job, change it to your details, then download it in Word or PDF. Free, no sign-up.
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {editable.map((s) => {
+                const Sample = TEMPLATES[s.template].Component;
+                return (
+                  <li key={s.id} className="flex flex-col rounded-xl border border-gray-200 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/70 overflow-hidden">
+                    <div className="p-4 flex flex-col gap-3">
+                      <div>
+                        <h3 className="font-bold text-gray-900 dark:text-white">{s.label}</h3>
+                        <p className="text-sm text-gray-700 dark:text-gray-300">{s.suits}</p>
+                      </div>
+                      <Link href={`/?sample=${s.id}`} className="self-start px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">
+                        Edit this sample<span className="sr-only">: {s.label}</span>
+                      </Link>
+                    </div>
+                    <div className="mt-auto border-t border-gray-200 dark:border-neutral-800 bg-white">
+                      <ScaledPreview maxHeight={400}>
+                        <Sample {...s.data} />
+                      </ScaledPreview>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Every person, college and employer in these samples is made up.</p>
+          </section>
+        )}
 
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">Section order and what to write</h2>
@@ -154,7 +201,7 @@ export default async function ResumeFormatPage({ params }: { params: Promise<Par
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">Recommended template: {tpl.label}</h2>
             <p className="text-gray-700 dark:text-gray-300">{tpl.description}</p>
             <div className="flex flex-wrap gap-3">
-              <Link href={`/?template=${f.template}`} className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Use this template</Link>
+              <Link href={builderHref} className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">{editable[0] ? "Edit this sample" : "Use this template"}</Link>
               <Link href={`/resume-templates/${f.template}/`} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-800 dark:text-gray-200">About {tpl.label}</Link>
             </div>
             <ShareButtons url={path} text={`${f.h1} — free guide with sample and template:`} label="Share this guide" />

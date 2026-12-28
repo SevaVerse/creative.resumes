@@ -1,4 +1,4 @@
-import type { ExperienceItem, ResumeData, SkillItem } from "@/types/resume";
+import type { Declaration, ExperienceItem, PersonalDetail, ResumeData, SkillItem } from "@/types/resume";
 
 // Turns stored resume JSON (untrusted shape) into template props with safe defaults.
 
@@ -21,6 +21,21 @@ function skills(v: unknown): SkillItem[] {
     const level = typeof o.level === "number" && Number.isFinite(o.level) ? Math.max(0, Math.min(100, o.level)) : 50;
     return [{ name: str(o.name, 100), level }];
   });
+}
+
+function personalDetails(v: unknown): PersonalDetail[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, 20).flatMap((d) => {
+    if (typeof d !== "object" || d === null) return [];
+    const o = d as Record<string, unknown>;
+    return [{ label: str(o.label, 60), value: str(o.value, 300) }];
+  });
+}
+
+function declaration(v: unknown): Declaration | null {
+  if (typeof v !== "object" || v === null) return null;
+  const o = v as Record<string, unknown>;
+  return { text: str(o.text, 1000), place: str(o.place, 100), date: str(o.date, 40) };
 }
 
 /**
@@ -46,5 +61,8 @@ export function toResumeData(data: Record<string, unknown>, opts: { hideContact?
     certifications: str(data.certifications),
     projects: str(data.projects),
     profilePictureUrl: photo(data.profilePictureUrl),
+    // Often a date of birth or home address, so they are hidden along with the contact details.
+    personalDetails: opts.hideContact ? [] : personalDetails(data.personalDetails),
+    declaration: declaration(data.declaration),
   };
 }

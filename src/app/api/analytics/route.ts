@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
   try {
     if (isFunnelStep(eventType)) {
-      // Builder steps are never linked to an account, and hold only the landing page and device kind.
+      // Builder steps are never linked to an account, and hold only the landing page, device kind and sample id.
       await insertAnalyticsEvent(eventType, null, funnelMetadata(isPlainObject(body.metadata) ? body.metadata : {}));
     } else {
       await insertAnalyticsEvent(eventType, await getSessionUserId(), sanitizeMetadata(body.metadata));

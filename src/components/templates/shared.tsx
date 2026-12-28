@@ -1,5 +1,5 @@
 import React from "react";
-import type { ExperienceItem } from "@/types/resume";
+import type { Declaration, ExperienceItem, PersonalDetail } from "@/types/resume";
 
 /** Splits free text into trimmed, non-empty lines; strips leading bullet glyphs. */
 export function toLines(text?: string): string[] {
@@ -39,4 +39,49 @@ export function Bullets({ text, className = "" }: { text?: string; className?: s
 export function ProfilePhoto({ src, alt = "Profile picture", size, className }: { src: string; alt?: string; size: number; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} width={size} height={size} className={className} />;
+}
+
+/** Personal details that have something to print. */
+export function filledDetails(details?: PersonalDetail[]): PersonalDetail[] {
+  return details?.filter((d) => d.value.trim()) ?? [];
+}
+
+/**
+ * The optional personal details and declaration, last on every template. Prints nothing until the
+ * visitor adds them. `section` wraps each one in the template's own heading style.
+ */
+export function ExtraSections({ name, personalDetails, declaration, textClass, section }: {
+  name: string;
+  personalDetails?: PersonalDetail[];
+  declaration?: Declaration | null;
+  textClass: string;
+  section: (title: string, body: React.ReactNode) => React.ReactNode;
+}) {
+  const details = filledDetails(personalDetails);
+  return (
+    <>
+      {details.length > 0 && section("Personal Details", (
+        <ul className={`${textClass} leading-relaxed`}>
+          {details.map((d, i) => (
+            <li key={i}>
+              {d.label.trim() && <span className="font-semibold">{d.label.trim()}: </span>}
+              {d.value}
+            </li>
+          ))}
+        </ul>
+      ))}
+      {declaration?.text.trim() && section("Declaration", (
+        <div className={`${textClass} leading-relaxed`} style={{ breakInside: "avoid" }}>
+          <p>{declaration.text}</p>
+          <div className="mt-3 flex items-end justify-between gap-6">
+            <div>
+              <div>Place: {declaration.place}</div>
+              <div>Date: {declaration.date}</div>
+            </div>
+            <div className="pt-6 text-right">({name})</div>
+          </div>
+        </div>
+      ))}
+    </>
+  );
 }

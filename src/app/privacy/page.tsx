@@ -231,11 +231,12 @@ export default function PrivacyPage() {
             <h3 className="mt-6 mb-3 font-semibold text-gray-900 dark:text-white">Other features that send data</h3>
             <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400" data-privacy-features>
               <li><strong className="text-gray-800 dark:text-gray-200">ATS checker:</strong> runs entirely in your browser. Nothing is sent.</li>
+              <li><strong className="text-gray-800 dark:text-gray-200">Word download:</strong> the file is made in your browser. Nothing is sent.</li>
               <li><strong className="text-gray-800 dark:text-gray-200">AI rewrite</strong> (signed-in users): the text you choose to rewrite is sent to our AI provider, Groq, to generate the new wording. SecureCV does not store it.</li>
               <li><strong className="text-gray-800 dark:text-gray-200">Roast my resume:</strong> the pasted text is sent to Groq to write the roast and is not stored by SecureCV or written to our logs. The score is calculated in your browser, and sharing a roast shares only the score.</li>
               <li><strong className="text-gray-800 dark:text-gray-200">Resume import</strong> (signed-in users): the uploaded PDF or DOCX is read on our server and sent to Groq to extract your details. It is not stored.</li>
-              <li><strong className="text-gray-800 dark:text-gray-200">Cloud save</strong> (optional, signed-in users): saved resumes are stored in our database, visible only to your account, and deleted when you delete them. After you save a resume, later edits to it are saved automatically about 30 seconds after you stop typing.</li>
-              <li><strong className="text-gray-800 dark:text-gray-200">Share links</strong> (optional, signed-in users): off until you create one for a saved resume. Anyone with the link can see that resume until it expires (7, 30 or 90 days) or you turn it off. Email and phone are hidden and search engines are told not to list it unless you choose otherwise.</li>
+              <li><strong className="text-gray-800 dark:text-gray-200">Cloud save</strong> (optional, signed-in users): saved resumes are stored in our database with everything you typed, including any personal details and declaration you added, visible only to your account, and deleted when you delete them. After you save a resume, later edits to it are saved automatically about 30 seconds after you stop typing.</li>
+              <li><strong className="text-gray-800 dark:text-gray-200">Share links</strong> (optional, signed-in users): off until you create one for a saved resume. Anyone with the link can see that resume until it expires (7, 30 or 90 days) or you turn it off. Email, phone and personal details are hidden and search engines are told not to list it unless you choose otherwise.</li>
             </ul>
           </section>
 
@@ -299,7 +300,7 @@ export default function PrivacyPage() {
               Downloads are never linked to an account.
             </p>
             <p className="text-gray-700 dark:text-gray-300 mb-3">
-              To see where people get stuck, we also count six steps in the builder, each at
+              To see where people get stuck, we also count these steps in the builder, each at
               most once per browser tab:
             </p>
             <ul className="list-disc pl-6 mb-3 space-y-1 text-sm text-gray-600 dark:text-gray-400" data-privacy-steps>
@@ -308,11 +309,15 @@ export default function PrivacyPage() {
               <li>something is typed in the form (that it happened, never what you typed)</li>
               <li>the preview is opened</li>
               <li>a PDF is downloaded</li>
+              <li>a Word file is downloaded</li>
               <li>a sign-in button is pressed</li>
+              <li>a ready-made sample is opened</li>
+              <li>an edited copy of a sample is downloaded (that it was edited, never what you changed)</li>
             </ul>
             <p className="text-gray-700 dark:text-gray-300 mb-4">
               With each step we store the time, which page of this site your visit started on,
-              and whether the screen is phone or desktop size. If you arrived through someone&apos;s
+              and whether the screen is phone or desktop size. For the two sample steps we also
+              store which of our samples it was. If you arrived through someone&apos;s
               shared resume link, we store only that it was a shared link, not which one. Steps
               carry no name, no visitor id and no resume text, and they are never linked to an
               account, even when you&apos;re signed in.
@@ -381,7 +386,8 @@ export default function PrivacyPage() {
                     localStorage
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400 text-sm">
-                    Your resume draft, kept on this device until you clear it or save it
+                    Your resume draft, including any personal details and declaration you
+                    add, kept on this device until you clear it or save it
                     to your account. That holds whether or not you&apos;re signed in, so clear
                     it on a shared computer. There are also two small flags
                     that remember whether you closed the welcome tour and the support

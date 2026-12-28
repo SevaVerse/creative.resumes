@@ -112,35 +112,42 @@ Smart Attendance System — Python, OpenCV, Flask
     slug: "bcom-fresher",
     title: "B.Com Fresher Resume Format (2026) — Free Template & Sample",
     h1: "Resume format for B.Com freshers",
-    description: "B.Com fresher resume format with a sample for accounts, finance, banking and audit roles: Tally, GST and Excel skills, internships and articleship. Free template, PDF download, no sign-up.",
+    description: "B.Com fresher resume format with a sample for accounts, finance, banking and audit roles. Open a filled-in sample, make it yours and download it in Word or PDF. Free, no sign-up.",
     intro: "Accounts and finance recruiters look for accuracy and practical tools: Tally, GST returns, Excel and, increasingly, basic data skills. A B.Com resume should show you have used them, not just studied them.",
     sections: [
       { name: "Header", what: "Name, phone, email, city. LinkedIn is useful for finance roles." },
       { name: "Career objective", what: "Target role (accounts executive, audit assistant, banking) and your strongest tool or certification." },
       { name: "Education", what: "B.Com (specialisation), college, year and percentage; Class XII (Commerce) and Class X. CA/CMA/CS levels cleared, if any." },
       { name: "Skills", what: "Tally Prime, GST filing, TDS basics, MS Excel (VLOOKUP, pivot tables), bank reconciliation, typing speed." },
+      { name: "Project", what: "One or two lines on a final-year project or a practice file, such as a GST reconciliation workbook. Skip it if you have enough internship work." },
       { name: "Internships / articleship", what: "Firm, dates and the work you handled: vouchers, reconciliations, GST returns filed, audits assisted." },
       { name: "Certifications", what: "Tally, NISM, GST practitioner or Excel courses, with the year." },
+      { name: "Personal details and declaration (only if asked)", what: "Languages known, date of birth or a signed declaration, when the job notice or employer asks for them. Leave them out otherwise." },
     ],
+    sampleTitle: "The two sections recruiters read first",
     sample: `SKILLS
-Tally Prime · GST returns (GSTR-1, 3B) · TDS basics · Bank reconciliation · MS Excel (pivot tables, VLOOKUP) · 40 wpm typing
+Tally Prime · GST returns (GSTR-1, GSTR-3B) · Bank reconciliation · TDS basics · MS Excel (pivot tables, VLOOKUP) · Typing, 40 wpm
 
 INTERNSHIP
-Accounts Intern — Sharma & Co. Chartered Accountants, May–Jul 2025
-• Recorded 600+ vouchers in Tally and reconciled 3 client bank accounts monthly
-• Prepared GSTR-1 data for 8 small-business clients ahead of filing deadlines`,
+Accounts Intern — Sample & Co., Chartered Accountants, Pune, May–Jul 2025
+• Entered 600+ sales, purchase and expense vouchers in Tally Prime
+• Reconciled bank accounts for 3 clients every month and listed unmatched entries
+• Prepared GSTR-1 sales data for 8 small businesses ahead of filing dates`,
     mistakes: [
       "Writing “knowledge of accounting” instead of naming the tools and returns you have actually handled.",
       "Skipping Excel — almost every finance role tests it.",
       "Leaving out articleship or internship work because it felt routine; volume and accuracy are achievements here.",
     ],
-    template: "atsclassic",
+    template: "campus",
     faq: [
       { q: "What skills should a B.Com fresher put on a resume?", a: "Tally, GST and TDS basics, Excel, bank reconciliation and communication. Add certifications that prove them." },
       { q: "Should I mention CA Inter or CMA levels?", a: "Yes — list levels cleared with the attempt year. They signal discipline even for non-CA roles." },
-      { q: "Which template suits finance roles?", a: "A plain, single-column layout such as ATS Classic or Minimalist. Finance recruiters prefer conservative formatting." },
+      { q: "Which template suits finance roles?", a: "A plain, single-column layout such as Campus or ATS Classic. Campus puts education first, which suits freshers. Finance recruiters prefer conservative formatting." },
+      { q: "Should I add date of birth, father's name or a declaration?", a: "Only when the job notice or the employer asks. Most private companies don't need them. Some banks, colleges and government offices do, so the builder has both as optional sections." },
+      { q: "Can I download the sample in Word?", a: "Yes. Open a sample, change it to your details, then download a Word or PDF copy. It's free and needs no sign-up. The Word copy uses one plain layout that is easy to edit." },
     ],
     keywords: ["B.Com fresher resume", "BCom fresher resume format", "accounts fresher resume", "commerce fresher resume", "Tally resume"],
+    updated: "2026-12-28",
   },
   {
     slug: "government-job",

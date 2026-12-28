@@ -1,10 +1,10 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience, toLines, ProfilePhoto } from "./templates/shared";
+import { Bullets, ExtraSections, ProfilePhoto, dateRange, hasExperience, toLines } from "./templates/shared";
 
 // Aurora: violet-to-pink gradient header, card-style sections and skill chips. Optional photo.
 export default function AuroraTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, profilePictureUrl, personalDetails, declaration,
 }: ResumeData) {
   const contact = [email, phone, website, linkedin].filter(Boolean);
   const skillNames = skills?.map((s) => s.name).filter(Boolean) ?? [];
@@ -61,6 +61,13 @@ export default function AuroraTemplate({
               <Bullets text={projects} className="text-[12.5px] leading-relaxed" />
             </section>
           )}
+          <ExtraSections
+            name={name}
+            personalDetails={personalDetails}
+            declaration={declaration}
+            textClass="text-[12.5px]"
+            section={(title, body) => <section><Heading>{title}</Heading>{body}</section>}
+          />
         </main>
 
         <aside className="flex flex-col gap-6">

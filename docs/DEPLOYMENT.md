@@ -207,7 +207,12 @@ window exist only in Turso.
 - **Builder funnel:** steps counted once per browser tab over the last 30 days, by phone and desktop
   (add `json_extract(metadata, '$.landing')` to the SELECT and GROUP BY to split by landing page):
   ```bash
-  turso db shell securecv "SELECT event_type, SUM(json_extract(metadata, '$.device') = 'phone') AS phone, SUM(json_extract(metadata, '$.device') = 'desktop') AS desktop FROM analytics WHERE event_type IN ('builder_open','template_select','first_field','preview_open','pdf_download','sign_in_press') AND created_at > date('now', '-30 days') GROUP BY event_type;"
+  turso db shell securecv "SELECT event_type, SUM(json_extract(metadata, '$.device') = 'phone') AS phone, SUM(json_extract(metadata, '$.device') = 'desktop') AS desktop FROM analytics WHERE event_type IN ('builder_open','template_select','first_field','preview_open','pdf_download','word_download','sign_in_press') AND created_at > date('now', '-30 days') GROUP BY event_type;"
+  ```
+- **Editable samples** (`/?sample=<id>`): tabs that opened each sample and tabs that downloaded an edited
+  copy of it. The two are counted separately, so the ratio is a rate, not a record of single visitors:
+  ```bash
+  turso db shell securecv "SELECT json_extract(metadata, '$.sample') AS sample, SUM(event_type = 'sample_open') AS opened, SUM(event_type = 'sample_download') AS edited_and_downloaded FROM analytics WHERE event_type IN ('sample_open','sample_download') GROUP BY 1;"
   ```
 - **More jobs:** add verified board slugs or feeds to the env vars (and redeploy), or add curated entries via a PR.
 - **Backups:** Turso keeps point-in-time history on its free plan. For an extra copy, run

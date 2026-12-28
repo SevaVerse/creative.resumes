@@ -1,10 +1,10 @@
 import React from "react";
 import type { ResumeData } from "@/types/resume";
-import { Bullets, dateRange, hasExperience, toLines } from "./templates/shared";
+import { Bullets, ExtraSections, dateRange, hasExperience, toLines } from "./templates/shared";
 
 // Executive: navy and gold, serif name, single column. Polished for senior/corporate roles; ATS-safe.
 export default function ExecutiveTemplate({
-  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects,
+  name, email, phone, website, linkedin, summary, experiences, education, skills, certifications, projects, personalDetails, declaration,
 }: ResumeData) {
   const contact = [email, phone, linkedin, website].filter(Boolean);
   const skillNames = skills?.map((s) => s.name).filter(Boolean) ?? [];
@@ -88,6 +88,13 @@ export default function ExecutiveTemplate({
             <Bullets text={certifications} className="text-[13px] leading-relaxed text-gray-800" />
           </section>
         )}
+        <ExtraSections
+          name={name}
+          personalDetails={personalDetails}
+          declaration={declaration}
+          textClass="text-[13px]"
+          section={(title, body) => <section><Heading>{title}</Heading>{body}</section>}
+        />
       </div>
     </div>
   );
