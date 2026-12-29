@@ -38,23 +38,25 @@ export function saysNoVacancy(description: string | null | undefined): boolean {
 const PER_YEAR: Record<PayUnit, number> = { HOUR: 2080, DAY: 260, WEEK: 52, MONTH: 12, YEAR: 1 };
 /** Below this a "yearly" figure is a monthly salary, or a stipend, that the source filed under the wrong period. */
 const MIN_YEARLY_INR = 60_000;
-/** Above this a figure on a fresher board belongs to a senior role or has a digit too many. */
+/** Above this a job board's figure for a fresher role belongs to a senior one or has a digit too many. */
 const MAX_YEARLY_INR = 1_500_000;
 const MAX_SPREAD = 5;
+/** An employer's own careers board: a high figure there is the employer's word (a startup's first engineers). */
+const EMPLOYER_BOARDS = new Set(["Greenhouse", "Lever", "Ashby", "SmartRecruiters"]);
 
 /**
  * Whether pay is believable for an entry-level job. Pay that fails is left out of the page and of Google's
  * markup alike; nothing is corrected, because the right figure isn't known.
  */
-export function isPlausiblePay(pay: Pay): boolean {
+export function isPlausiblePay(pay: Pay, source: string): boolean {
   if (pay.max > pay.min * MAX_SPREAD) return false;
   if (pay.currency !== "INR") return true; // the limits below are for rupee salaries
   // A small monthly or hourly stipend is stated as one, so only yearly figures can be a mix-up.
   if (pay.unit === "YEAR" && pay.min < MIN_YEARLY_INR) return false;
-  return pay.max * PER_YEAR[pay.unit] <= MAX_YEARLY_INR;
+  return EMPLOYER_BOARDS.has(source) || pay.max * PER_YEAR[pay.unit] <= MAX_YEARLY_INR;
 }
 
-export const plausiblePay = (pay: Pay | null | undefined): Pay | null => (pay && isPlausiblePay(pay) ? pay : null);
+export const plausiblePay = (pay: Pay | null | undefined, source: string): Pay | null => (pay && isPlausiblePay(pay, source) ? pay : null);
 
 // A salary comparison some job boards put above the ad: "What this role pays, in context This listing pays
 // 40% below the median for … Roles that do not disclose pay are not counted." It ends with that sentence,
@@ -91,5 +93,5 @@ export function cleanStoredJob(job: JobRow): JobRow | null {
   if (job.sector === "private" && requiresExperience(text ?? "")) return null;
   // Older rows were cut mid-word at a fixed length ("Roles that do not discl…").
   const tidy = text && /\S…$/.test(text) && text.length <= 300 ? text.replace(/\s+\S*…$/, "…") : text;
-  return { ...job, summary: withPay(tidy, plausiblePay(parsePay(job.summary)), DESCRIPTION_MAX) };
+  return { ...job, summary: withPay(tidy, plausiblePay(parsePay(job.summary), job.source), DESCRIPTION_MAX) };
 }

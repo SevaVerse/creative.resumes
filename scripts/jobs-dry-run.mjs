@@ -37,7 +37,7 @@ const nearMisses = inIndia.filter((j) => !looksSenior(j.title || "") && !isEntry
 
 // What the quality rules (src/lib/jobs/quality.ts) take out, listed so that a rule that is too eager shows up.
 const testPosts = results.flatMap((r) => r.jobs).filter(isTestPosting);
-const hiddenPay = inIndia.filter((j) => j.pay && !isPlausiblePay(j.pay) && isEntryLevel(j, classifySector(j)));
+const hiddenPay = inIndia.filter((j) => j.pay && !isPlausiblePay(j.pay, j.source) && isEntryLevel(j, classifySector(j)));
 
 const lines = [
   `## Jobs feed dry run`,

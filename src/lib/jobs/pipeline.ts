@@ -145,7 +145,7 @@ export function toEntryLevelRows(raw: RawJob[], { maxAgeDays, now = new Date() }
       sector,
       source: job.source,
       url,
-      summary: withPay(description && truncateAtWord(description, DESCRIPTION_MAX), plausiblePay(job.pay), DESCRIPTION_MAX),
+      summary: withPay(description && truncateAtWord(description, DESCRIPTION_MAX), plausiblePay(job.pay, job.source), DESCRIPTION_MAX),
       employment_type: job.employmentType || null,
       posted_at: postedAt,
       last_date: lastDate,

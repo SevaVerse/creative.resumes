@@ -48,10 +48,13 @@ test("an ad that says it is not a vacancy is not listed", () => {
 test("implausible pay is hidden and believable pay stays", () => {
   for (const pay of [
     inr(3_600, 420_000), inr(1_200_000, 3_600_000), inr(20_000, 200_000), inr(820, 300_000), inr(25_000, 35_000), inr(10_000, 100_000), inr(3_600_000), inr(720_000, 1_728_000),
-  ]) assert.equal(isPlausiblePay(pay), false, JSON.stringify(pay));
+  ]) assert.equal(isPlausiblePay(pay, "Adzuna"), false, JSON.stringify(pay));
   for (const pay of [
     inr(100_000, 200_000), inr(72_000), inr(500_000, 1_500_000), inr(240_000, 600_000), inr(5_000, 5_000, "MONTH"), inr(3_000, 4_000, "MONTH"), { currency: "USD", min: 20_000, max: 40_000, unit: "YEAR" },
-  ]) assert.equal(isPlausiblePay(pay), true, JSON.stringify(pay));
+  ]) assert.equal(isPlausiblePay(pay, "Adzuna"), true, JSON.stringify(pay));
+  // An employer's own figure can be high ("Software Engineer I", AiPrise), but a yearly ₹20,000 is still a mix-up.
+  assert.equal(isPlausiblePay(inr(1_500_000, 3_000_000), "Ashby"), true);
+  assert.equal(isPlausiblePay(inr(20_000), "Ashby"), false);
 });
 
 test("the page and Google's markup agree on pay", () => {
