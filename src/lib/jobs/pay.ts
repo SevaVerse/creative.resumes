@@ -2,6 +2,8 @@
 // (never guessed or predicted). The pay is stored as the first sentence of the listing's summary, so it
 // is shown on the page exactly as it appears in the JobPosting baseSalary markup, with no schema change.
 
+import { truncateAtWord } from "./text";
+
 export type PayUnit = "HOUR" | "DAY" | "WEEK" | "MONTH" | "YEAR";
 
 export type Pay = { currency: string; min: number; max: number; unit: PayUnit };
@@ -30,7 +32,7 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-/** Builds a pay range from raw source values, or null when anything is missing or implausible. */
+/** Builds a pay range from raw source values, or null when anything is missing. See isPlausiblePay in quality.ts. */
 export function makePay(currency: unknown, min: unknown, max: unknown, interval: string | null | undefined): Pay | null {
   const code = typeof currency === "string" ? currency.trim().toUpperCase() : "";
   const unit = payUnit(interval);
@@ -66,11 +68,11 @@ export function stripPay(summary: string | null | undefined): string | null {
 }
 
 /** Puts the pay sentence in front of the summary, keeping the whole within `max` characters. */
-export function withPay(summary: string | null | undefined, pay: Pay | null | undefined, max = 300): string | null {
+export function withPay(summary: string | null | undefined, pay: Pay | null | undefined, max: number): string | null {
   if (!pay) return summary || null;
   const head = formatPay(pay);
   if (!summary) return head;
   const room = max - head.length - 1;
   if (room < 20) return head;
-  return `${head} ${summary.length <= room ? summary : `${summary.slice(0, room - 1).trimEnd()}…`}`;
+  return `${head} ${truncateAtWord(summary, room)}`;
 }

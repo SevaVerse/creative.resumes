@@ -13,6 +13,7 @@ import {
   jobValidThrough,
   jsonLd,
 } from "@/lib/jobs/seo";
+import { truncateAtWord } from "@/lib/jobs/text";
 import { getBaseUrl } from "@/utils/baseUrl";
 import ShareButtons from "@/components/ShareButtons";
 import JobAlertsCta from "@/components/jobs/JobAlertsCta";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!job) return { title: "Job not found", robots: { index: false, follow: true } };
   const where = job.location ? ` in ${job.location}` : "";
   const title = `${job.title} at ${job.organization}${where} — Fresher Job`;
-  const description = jobDescription(job).slice(0, 300);
+  const description = truncateAtWord(jobDescription(job), 300);
   const path = jobDetailPath(job.id);
   const validThrough = jobValidThrough(job, getJobsConfig().maxAgeDays);
   return {

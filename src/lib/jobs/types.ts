@@ -11,8 +11,9 @@ export type RawJob = {
   /** Street address and PIN code of the office, only when the board's API gives them (see address.ts). */
   streetAddress?: string | null;
   postalCode?: string | null;
+  /** Opening of the description. Short on purpose: broad fresher signals are only trusted this early. */
   summary?: string | null;
-  /** Fuller plain-text description, used only to classify the job (never stored or shown). */
+  /** Fuller plain-text description, used to classify the job; its opening is stored as the listing's text. */
   details?: string | null;
   employmentType?: string | null;
   postedAt?: string | null;

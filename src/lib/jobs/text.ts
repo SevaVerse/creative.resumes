@@ -27,6 +27,19 @@ export function truncate(input: string, max: number): string {
   return input.length <= max ? input : `${input.slice(0, max - 1).trimEnd()}…`;
 }
 
+/**
+ * Shortens text without cutting a word: at the last full sentence when that keeps most of the length,
+ * otherwise after the last whole word, with an ellipsis.
+ */
+export function truncateAtWord(input: string, max: number): string {
+  if (input.length <= max) return input;
+  const head = input.slice(0, max);
+  const sentence = /^[\s\S]*[a-z0-9)][.!?](?=\s)/i.exec(input.slice(0, max + 1))?.[0];
+  if (sentence && sentence.length >= max * 0.7) return sentence;
+  const whole = /\s/.test(input[max]) ? head : head.replace(/\s+\S*$/, "");
+  return `${whole.slice(0, max - 1).replace(/[\s,;:–-]+$/, "")}…`;
+}
+
 /** Parses a date-ish string into ISO, or null. */
 export function toIsoDate(value: unknown): string | null {
   if (value === null || value === undefined || value === "") return null;

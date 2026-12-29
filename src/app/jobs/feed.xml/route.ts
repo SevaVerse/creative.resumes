@@ -1,6 +1,7 @@
 import { listActiveJobs } from "@/lib/db/jobs";
 import { getBaseUrl } from "@/utils/baseUrl";
 import { jobDetailPath } from "@/lib/jobs/seo";
+import { jobExcerpt } from "@/lib/jobs/quality";
 
 export const revalidate = 3600;
 
@@ -23,7 +24,7 @@ export async function GET() {
   <guid isPermaLink="false">${esc(j.id)}</guid>
   <pubDate>${new Date(j.first_seen_at).toUTCString()}</pubDate>
   <category>${j.sector}</category>
-  <description>${esc(desc + (j.summary ? ` — ${j.summary}` : ""))}</description>
+  <description>${esc(desc + (j.summary ? ` — ${jobExcerpt(j.summary)}` : ""))}</description>
 </item>`;
     })
     .join("\n");

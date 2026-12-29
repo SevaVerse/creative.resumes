@@ -10,6 +10,7 @@ const LINKS = [
   { href: '/ats-checker/', label: 'ATS checker' },
   { href: '/jobs/', label: 'Fresher jobs' },
   { href: '/blog/', label: 'Blog' },
+  { href: '/about/', label: 'About and contact' },
 ]
 
 /** Phone-only menu: every nav link plus sign-in buttons with their names, which the header has no room for. */

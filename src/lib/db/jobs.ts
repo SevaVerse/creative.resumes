@@ -3,6 +3,7 @@ import type { InStatement, Row } from "@libsql/client";
 import { getDb, nowIso } from "./client";
 import type { JobRow, JobSector } from "@/types/database";
 import type { SourceScope } from "@/lib/jobs/types";
+import { cleanStoredJob } from "@/lib/jobs/quality";
 
 function toJob(row: Row): JobRow {
   let tags: string[] = [];
@@ -108,15 +109,15 @@ export async function listActiveJobs(options: { sector?: JobSector; limit?: numb
         sql: `SELECT * FROM jobs WHERE ${OPEN_SQL} ORDER BY first_seen_at DESC, posted_at DESC LIMIT ?`,
         args: [todayUtc(), limit],
       });
-  return rs.rows.map(toJob);
+  return rs.rows.flatMap((row) => cleanStoredJob(toJob(row)) ?? []);
 }
 
-/** A single open listing (expired ones return null, so their detail pages 404 like pruned ones). */
+/** A single open listing (expired and rejected ones return null, so their pages 404 like pruned ones). */
 export async function getJobById(id: string): Promise<JobRow | null> {
   if (!/^[a-f0-9]{24}$/.test(id)) return null;
   const db = await getDb();
   const rs = await db.execute({ sql: `SELECT * FROM jobs WHERE id = ? AND ${OPEN_SQL} LIMIT 1`, args: [id, todayUtc()] });
-  return rs.rows[0] ? toJob(rs.rows[0]) : null;
+  return rs.rows[0] ? cleanStoredJob(toJob(rs.rows[0])) : null;
 }
 
 export type JobRunStats = Record<string, unknown>;

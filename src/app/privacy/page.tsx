@@ -424,7 +424,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Contact */}
-          <section className="p-6 md:p-8 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+          <section id="contact" className="scroll-mt-20 p-6 md:p-8 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
                 <svg

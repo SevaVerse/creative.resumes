@@ -100,15 +100,14 @@ function TabsPreview({ formData, sampleId, initialTemplate, onExport, onExportWo
           </button>
         ))}
       </div>
-      <div className="p-6 md:p-8 rounded-xl rounded-tl-none border border-gray-200/80 dark:border-neutral-800 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm">
+      <div className="p-3 sm:p-6 md:p-8 rounded-xl rounded-tl-none border border-gray-200/80 dark:border-neutral-800 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-sm">
         <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold text-white ${tpl.badgeColor}`}>Carbon Score: {carbonScore(tpl)}/10</span>
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
-              🌍 ≈ {carbonFootprint(tpl).totalG.toFixed(1)} g CO₂e / printed page
-            </span>
-            <span title={`Higher score = less ink, less energy, more eco-friendly. Footprint per printed A4 page: paper ${carbonFootprint(tpl).paperG} g + printer energy ${carbonFootprint(tpl).energyG} g + ink/toner ${carbonFootprint(tpl).inkG} g (~${carbonFootprint(tpl).coveragePct}% coverage). Sharing the PDF digitally is ~0 g.`} className="text-gray-500 dark:text-gray-400 cursor-help text-lg">&#9432;</span>
-          </div>
+          <p
+            className="text-xs text-gray-600 dark:text-gray-400"
+            title={`Estimate for one printed A4 page: paper ${carbonFootprint(tpl).paperG} g, printer energy ${carbonFootprint(tpl).energyG} g, ink ${carbonFootprint(tpl).inkG} g (about ${carbonFootprint(tpl).coveragePct}% coverage). Sharing the PDF is about 0 g.`}
+          >
+            🌱 About {carbonFootprint(tpl).totalG.toFixed(1)} g CO₂e if you print this page
+          </p>
           {/* Phones get the bar at the bottom of the screen instead. */}
           <div className="hidden sm:flex gap-3">
             <button
@@ -122,8 +121,13 @@ function TabsPreview({ formData, sampleId, initialTemplate, onExport, onExportWo
           </div>
         </div>
         <SampleNotice data={formData} sampleId={sampleId} />
-        <div className="bg-white dark:bg-white/90 p-4 rounded-lg shadow-inner">
-          <TemplateComponent {...formData} />
+        {/* Scaled like a sheet of paper: at phone width the template would reflow into something the PDF isn't. */}
+        <div data-preview-page className="rounded border border-gray-200 dark:border-neutral-700 bg-white shadow">
+          <ScaledPreview paperWidth={PAPER_WIDTH}>
+            <div style={{ minHeight: PAPER_HEIGHT }}>
+              <TemplateComponent {...formData} />
+            </div>
+          </ScaledPreview>
         </div>
       </div>
       {/* Phones: Edit and Download stay on screen however long the resume is. */}
@@ -144,19 +148,23 @@ function TabsPreview({ formData, sampleId, initialTemplate, onExport, onExportWo
     </div>
   );
 }
-import { useEffect, useState, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useState, useRef, type ReactNode } from "react";
 import Link from "next/link";
 
 import ResumeTemplates from "../components/ResumeTemplates";
 import ScaledPreview from "@/components/ScaledPreview";
-import { TEMPLATE_COUNT, TEMPLATE_LIST, carbonFootprint, carbonScore, getTemplateMeta } from "@/components/templates/registry";
+import { TEMPLATE_COUNT, TEMPLATE_LIST, carbonFootprint, getTemplateMeta } from "@/components/templates/registry";
 import { SAMPLE_FRESHER } from "@/components/templates/sampleData";
 import { EDITABLE_SAMPLES } from "@/data/editableSamples";
 import { isUntouchedSample, sampleLeftovers } from "@/lib/sampleDraft";
 import SampleNotice from "@/components/SampleNotice";
 import { SamplePeek, SamplePicker } from "@/components/HomeSamples";
 import OptionalSections from "@/components/OptionalSections";
-import BuyMeCoffee from "../components/BuyMeCoffee";
+import Field from "@/components/Field";
+import AfterDownload from "@/components/AfterDownload";
+import BuilderStepListener from "@/components/BuilderStepListener";
+import { stepFromSearch, urlForStep, type BuilderStep } from "@/lib/builderSteps";
+import { resumeFileName } from "@/lib/resumeFileName";
 import { AIRewriter } from "../components/AIRewriter";
 import { useAuth } from "@/components/AuthProvider";
 import { ResumeSaveButton } from "@/components/ResumeSaveButton";
@@ -192,6 +200,13 @@ const FEATURES: Feature[] = [
   { id: "pdf", title: "PDF Export", description: "One‑click PDF export, optimized for fast and reliable results.", icon: "🖨️" },
 ];
 
+// A4 at the width the templates are designed for.
+const PAPER_WIDTH = 860;
+const PAPER_HEIGHT = Math.round(PAPER_WIDTH * Math.SQRT2);
+
+/** Where a blank resume starts: the template made for freshers. */
+const STARTER_TEMPLATE = "campus";
+
 const LOCAL_DRAFT_KEY = "rb_local_resume_draft_v1";
 
 function createEmptyFormData(): FormData {
@@ -225,9 +240,10 @@ function toSerializableFormData(formData: FormData): FormData {
   };
 }
 
-function hasDraftContent(selectedTemplate: string | null, formData: FormData): boolean {
+const hasExperienceText = (e: ExperienceItem) => [e.company, e.title, e.startDate, e.endDate, e.details].some((v) => (v ?? "").trim());
+
+function hasContent(formData: FormData): boolean {
   return Boolean(
-    selectedTemplate ||
     formData.name.trim() ||
     formData.email.trim() ||
     formData.phone.trim() ||
@@ -238,13 +254,7 @@ function hasDraftContent(selectedTemplate: string | null, formData: FormData): b
     formData.certifications.trim() ||
     formData.projects.trim() ||
     formData.profilePictureUrl ||
-    formData.experiences.some((experience) =>
-      experience.company.trim() ||
-      experience.title.trim() ||
-      experience.startDate.trim() ||
-      (experience.endDate || "").trim() ||
-      experience.details.trim()
-    ) ||
+    formData.experiences.some(hasExperienceText) ||
     formData.skills.some((skill) => skill.name.trim()) ||
     formData.personalDetails.some((detail) => detail.value.trim()) ||
     formData.declaration
@@ -253,7 +263,7 @@ function hasDraftContent(selectedTemplate: string | null, formData: FormData): b
 
 /** True when opening a sample would not overwrite anything the visitor wrote. */
 function nothingToLose(formData: FormData, sampleId: SampleId | null): boolean {
-  return !hasDraftContent(null, formData) || (sampleId !== null && isUntouchedSample(formData, sampleId));
+  return !hasContent(formData) || (sampleId !== null && isUntouchedSample(formData, sampleId));
 }
 
 /** Offers a finished file to the visitor. The address is released later because some phones read it late. */
@@ -271,7 +281,6 @@ function saveFile(blob: Blob, filename: string) {
 /** Builder UI. `landingContent` is server-rendered SEO copy shown only on the landing view. */
 export default function HomeBuilder({ landingContent }: { landingContent?: ReactNode }) {
   const { user, loading } = useAuth();
-  const [showSupport, setShowSupport] = useState(false);
   const [showBuilder, setShowBuilder] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [formData, setFormData] = useState<FormData>(createEmptyFormData);
@@ -294,18 +303,14 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   // The sample the form started from, and one asked for by link while a draft is already here.
   const [sampleId, setSampleId] = useState<SampleId | null>(null);
   const [pendingSample, setPendingSample] = useState<SampleId | null>(null);
-  const [openingSample, setOpeningSample] = useState(false);
+  // A link asked for a sample or a step, and this browser's draft hasn't been read yet.
+  const [opening, setOpening] = useState(false);
+  const [ready, setReady] = useState(false);
+  // The file just downloaded, while its confirmation is on screen.
+  const [downloaded, setDownloaded] = useState<string | null>(null);
 
   // Resume upload state
   const [showUploader, setShowUploader] = useState(false);
-
-  // Initialize support message visibility from localStorage
-  useEffect(() => {
-    try {
-      const dismissed = localStorage.getItem('rb_support_dismissed_v1');
-      if (!dismissed) setShowSupport(true);
-    } catch {}
-  }, []);
 
   // Deep link: /?template=campus opens the builder with that template (used by /jobs).
   // Stored in a ref so the local-draft restore below does not override it.
@@ -319,7 +324,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       const sample = params.get("sample");
       if (isSampleId(sample)) {
         deepLinkSample.current = sample;
-        setOpeningSample(true);
+        setOpening(true);
         return;
       }
       const requested = params.get("template");
@@ -327,6 +332,9 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         deepLinkTemplate.current = requested;
         setSelectedTemplate(requested);
         setShowBuilder(true);
+        trackFunnelStep("template_select");
+      } else if (stepFromSearch(window.location.search)) {
+        setOpening(true);
       }
     } catch {}
   }, []);
@@ -366,6 +374,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     setPendingSample(null);
     setShowPreview(false);
     setShowBuilder(true);
+    setDownloaded(null);
     trackFunnelStep("sample_open", id);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
@@ -376,17 +385,16 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   useEffect(() => {
     if (loading || draftRestored.current) return;
     draftRestored.current = true;
+    setReady(true);
+    setOpening(false);
 
+    const requestedStep = stepFromSearch(window.location.search);
     const requestedSample = deepLinkSample.current;
-    if (requestedSample) {
-      setOpeningSample(false);
-      // Drop ?sample= from the address, so a reload brings back the edited copy and not this question.
-      const url = new URL(window.location.href);
-      url.searchParams.delete("sample");
-      window.history.replaceState(null, "", url);
-    }
-    /** Opens the requested sample. Only for when there is nothing of the visitor's own to lose. */
-    const openRequested = () => { if (requestedSample) openSample(requestedSample); };
+    /** Opens what the link asked for. Only for when there is nothing of the visitor's own to lose. */
+    const openRequested = () => {
+      if (requestedSample) openSample(requestedSample);
+      else if (requestedStep) openStep(requestedStep, false);
+    };
 
     try {
       const rawDraft = localStorage.getItem(LOCAL_DRAFT_KEY);
@@ -428,7 +436,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         ?? (typeof draft.selectedTemplate === "string" ? draft.selectedTemplate : null);
       setSelectedTemplate(restoredTemplate);
       setShowPreview(Boolean(draft.showPreview && draft.selectedTemplate && !deepLinkTemplate.current));
-      setShowBuilder(Boolean(restoredTemplate) || Boolean(requestedSample));
+      setShowBuilder(Boolean(deepLinkTemplate.current || (restoredTemplate && hasContent(restored)) || requestedSample));
+      if (requestedStep && !requestedSample) openStep(requestedStep, hasContent(restored));
       setHasLocalDraft(true);
       setLocalDraftSavedAt(typeof draft.savedAt === "string" ? draft.savedAt : null);
     } catch {
@@ -438,6 +447,40 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       openRequested();
     }
   }, [loading, user]);
+
+  const lastTemplate = useRef<string>(STARTER_TEMPLATE);
+  useEffect(() => { if (selectedTemplate) lastTemplate.current = selectedTemplate; }, [selectedTemplate]);
+
+  /** Shows the screen an address asks for. There is nothing to preview until something has been typed. */
+  const openStep = (wanted: BuilderStep | null, filled: boolean) => {
+    setPendingSample(null);
+    setShowBuilder(wanted !== null);
+    if (wanted === null) return;
+    setShowPreview(wanted === "preview" && filled);
+    setSelectedTemplate((t) => (wanted === "templates" ? null : t ?? lastTemplate.current));
+  };
+
+  const step: BuilderStep | null = !showBuilder ? null : pendingSample ? "edit" : !selectedTemplate ? "templates" : showPreview ? "preview" : "edit";
+
+  // Screen → address. The first one only corrects the address the visit started on, and drops ?sample= and
+  // ?template= from it so that a reload brings back the edited copy. After that, each new screen is a step
+  // that Back returns from. Write the address here only: a second write in the same moment would reach
+  // followAddress as if the visitor had pressed Back.
+  const addressed = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    const method = addressed.current ? "pushState" : "replaceState";
+    addressed.current = true;
+    const url = urlForStep(window.location.href, step);
+    if (url !== window.location.href) window.history[method](null, "", url);
+  }, [ready, step]);
+
+  // Address → screen, for Back, Forward and links. Nothing to do when the change came from the effect above.
+  const followAddress = () => {
+    if (!ready) return;
+    const wanted = stepFromSearch(window.location.search);
+    if (wanted !== step) openStep(wanted, hasContent(formData));
+  };
 
   // A sample picked on the landing view opens in place. The link loads the page instead while this
   // browser's draft hasn't been read yet, or when a resume from the account is open: its autosave would
@@ -460,7 +503,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     if (loading || currentResumeId) return;
 
     try {
-      if (!hasDraftContent(selectedTemplate, formData)) {
+      if (!hasContent(formData)) {
         localStorage.removeItem(LOCAL_DRAFT_KEY);
         setHasLocalDraft(false);
         setLocalDraftSavedAt(null);
@@ -680,11 +723,18 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   // Funnel steps: each is counted at most once per tab visit (see trackFunnelStep).
   useEffect(() => {
     if (showBuilder) trackFunnelStep("builder_open");
-    if (showBuilder && selectedTemplate) trackFunnelStep("template_select");
-  }, [showBuilder, selectedTemplate]);
+  }, [showBuilder]);
+
+  /** For a template the visitor picked. One the builder starts with isn't counted as chosen. */
+  const chooseTemplate = (id: string) => {
+    setSelectedTemplate(id);
+    trackFunnelStep("template_select");
+  };
 
   const startBuilder = () => {
+    setSelectedTemplate((t) => t ?? STARTER_TEMPLATE);
     setShowBuilder(true);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const goToLanding = () => {
@@ -693,7 +743,15 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   };
 
   const clearLocalDraft = () => {
+    if ((currentResumeId || !nothingToLose(formData, sampleId)) && !confirm("Delete the resume saved in this browser? This can't be undone.")) return;
     forgetLocalDraft();
+    // Let go of a resume opened from the account first, or its autosave would write the empty form over it.
+    cancelAutoSave();
+    hasUnsavedChanges.current = false;
+    setCurrentResumeId(undefined);
+    setCurrentResumeName(undefined);
+    setSaveStatus("idle");
+    setDownloaded(null);
     setSampleId(null);
     setSelectedTemplate(null);
     setFormData(createEmptyFormData());
@@ -702,7 +760,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   };
 
   const fillWithExample = () => {
-    if (hasDraftContent(null, formData) && !confirm("Replace your current details with example content?")) return;
+    if (hasContent(formData) && !confirm("Replace your current details with example content?")) return;
     setSampleId(null);
     setFormData({ ...createEmptyFormData(), ...SAMPLE_FRESHER, certifications: SAMPLE_FRESHER.certifications || "", projects: SAMPLE_FRESHER.projects || "", profilePictureUrl: "", personalDetails: [], declaration: null });
   };
@@ -713,9 +771,12 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   };
 
   const exportWord = async (tpl: string) => {
+    const fileName = resumeFileName(formData.name, "docx");
+    setDownloaded(null);
     try {
       const [{ buildResumeDocx, DOCX_MIME }, { toResumeData }] = await Promise.all([import("@/lib/word/resumeDocx"), import("@/lib/resumeData")]);
-      saveFile(new Blob([buildResumeDocx(toResumeData(formData), tpl === "campus")], { type: DOCX_MIME }), "resume.docx");
+      saveFile(new Blob([buildResumeDocx(toResumeData(formData), tpl === "campus")], { type: DOCX_MIME }), fileName);
+      setDownloaded(fileName);
       trackFunnelStep("word_download");
       countSampleDownload();
     } catch {
@@ -724,6 +785,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   };
 
   const exportPdf = async (tpl: string) => {
+    const fileName = resumeFileName(formData.name, "pdf");
+    setDownloaded(null);
     setIsExporting(true);
     try {
       // Same-origin request: the Auth.js session cookie (if any) raises the rate limit.
@@ -734,7 +797,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         body: JSON.stringify({ ...formData, profilePicture: undefined, selectedTemplate: tpl }),
       });
       if (res.ok) {
-        saveFile(await res.blob(), `resume-${tpl}.pdf`);
+        saveFile(await res.blob(), fileName);
+        setDownloaded(fileName);
         // The public download count is kept server-side by /api/export-pdf; this is only the funnel step.
         trackFunnelStep("pdf_download");
         countSampleDownload();
@@ -754,10 +818,11 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
     <div className={`relative min-h-screen w-full bg-white dark:bg-black flex flex-col items-center pt-6 px-4 ${showBuilder && selectedTemplate && showPreview ? "pb-24 sm:pb-6" : "pb-6"}`}>
       <div className="absolute pointer-events-none inset-0 flex items-center justify-center dark:bg-black bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"></div>
       <Onboarding />
+      <Suspense fallback={null}><BuilderStepListener onChange={followAddress} /></Suspense>
       <main className="w-full max-w-6xl flex flex-col items-center gap-6">
         {/* Landing page */}
-        {openingSample && <p role="status" className="z-10 my-24 text-gray-700 dark:text-gray-300">Opening the sample…</p>}
-        {!showBuilder && !openingSample && (
+        {opening && <p role="status" className="z-10 my-24 text-gray-700 dark:text-gray-300">Opening the builder…</p>}
+        {!showBuilder && !opening && (
           <>
             <div className="z-10 grid grid-cols-1 lg:grid-cols-5 gap-8 items-start mt-2 md:mt-4 w-full max-w-6xl">
               <div className="lg:col-span-3 flex flex-col gap-5">
@@ -869,7 +934,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         )}
 
         {showBuilder && !pendingSample && !selectedTemplate && (
-          <ResumeTemplates onSelect={setSelectedTemplate} />
+          <ResumeTemplates onSelect={chooseTemplate} />
         )}
 
         {/* After template selection: show builder */}
@@ -884,7 +949,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         <select
           id="template-switcher"
           value={activeTemplate.id}
-          onChange={(e) => setSelectedTemplate(e.target.value)}
+          onChange={(e) => chooseTemplate(e.target.value)}
           className="text-sm px-3 py-1.5 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-gray-800 dark:text-gray-200"
         >
           {TEMPLATE_LIST.map((t) => (
@@ -1012,18 +1077,28 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
             )}
             {/* Basic Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <input type="text" name="name" placeholder="Full Name" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" required value={formData.name} onChange={handleFieldChange} />
-              <input type="email" name="email" placeholder="Email" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" required value={formData.email} onChange={handleFieldChange} />
-              <input type="tel" name="phone" placeholder="Phone Number" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" value={formData.phone} onChange={handleFieldChange} />
-              <input type="text" inputMode="url" autoComplete="url" name="website" placeholder="Website / GitHub (e.g. github.com/you)" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" value={formData.website} onChange={handleFieldChange} />
-              <input type="text" inputMode="url" name="linkedin" placeholder="LinkedIn (e.g. linkedin.com/in/you)" className="sm:col-span-2 bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" value={formData.linkedin} onChange={handleFieldChange} />
+              <Field label="Full name">
+                <input type="text" name="name" placeholder="e.g. Priya Sharma" autoComplete="name" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" required value={formData.name} onChange={handleFieldChange} />
+              </Field>
+              <Field label="Email">
+                <input type="email" name="email" placeholder="e.g. priya@example.com" autoComplete="email" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" required value={formData.email} onChange={handleFieldChange} />
+              </Field>
+              <Field label="Phone number">
+                <input type="tel" name="phone" placeholder="e.g. 98765 43210" autoComplete="tel" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" value={formData.phone} onChange={handleFieldChange} />
+              </Field>
+              <Field label="Website or GitHub" optional>
+                <input type="text" inputMode="url" autoComplete="url" name="website" placeholder="e.g. github.com/you" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" value={formData.website} onChange={handleFieldChange} />
+              </Field>
+              <Field label="LinkedIn" optional className="sm:col-span-2">
+                <input type="text" inputMode="url" name="linkedin" placeholder="e.g. linkedin.com/in/you" className="bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-400 outline-none" value={formData.linkedin} onChange={handleFieldChange} />
+              </Field>
             </div>
             
             {/* Professional Summary */}
             <div className="mt-4">
-              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Professional Summary</h3>
+              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Summary</h3>
               <div className="space-y-2">
-                <textarea name="summary" placeholder="Brief overview of your professional background and key strengths" className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[80px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.summary} onChange={handleFieldChange} />
+                <textarea name="summary" aria-label="Summary" placeholder="Two or three lines: what you studied, what you are good at, and the job you want" className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[80px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.summary} onChange={handleFieldChange} />
                 <AIRewriter
                   text={formData.summary}
                   type="summary"
@@ -1033,28 +1108,57 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
               </div>
             </div>
 
+            {/* Education */}
+            <div className="mt-4">
+              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Education</h3>
+              <textarea name="education" aria-label="Education" placeholder={"One per line, latest first, e.g.\nB.Com, Delhi University, 2024–2027, 7.8 CGPA\nClass 12 (CBSE), 2024, 82%"} className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[92px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.education} onChange={handleFieldChange} />
+            </div>
+
             {/* Work Experience */}
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200">Work Experience</h3>
-                <button type="button" onClick={addExperience} className="text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add Job</button>
+                <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200">Work experience and internships</h3>
+                <button type="button" onClick={addExperience} className="shrink-0 whitespace-nowrap text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add job</button>
               </div>
+              {formData.experiences.length === 0 ? (
+                <p data-no-experience className="rounded-lg border border-gray-200 dark:border-neutral-800 px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+                  That&apos;s fine, this section is left off your resume. Use Projects below to show what you can do. If you remember an internship, part-time job or volunteering, press Add job.
+                </p>
+              ) : formData.experiences.every((e) => !hasExperienceText(e)) && (
+                <button
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, experiences: [] }))}
+                  className="mb-3 rounded-lg border border-gray-300 dark:border-neutral-700 px-4 py-2 text-sm font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-neutral-800"
+                >
+                  I have no experience yet
+                </button>
+              )}
               <div className="flex flex-col gap-4">
                 {formData.experiences.map((exp, idx) => (
                   <div key={idx} className="p-4 border border-gray-200/80 dark:border-neutral-800/80 rounded-lg bg-white/30 dark:bg-black/10">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input type="text" placeholder="Title (e.g., Senior Developer)" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={exp.title} onChange={(e) => handleExperienceChange(idx, "title", (e.target as HTMLInputElement).value)} />
-                      <input type="text" placeholder="Company" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={exp.company} onChange={(e) => handleExperienceChange(idx, "company", (e.target as HTMLInputElement).value)} />
-                      <input type="text" placeholder="Start Date (e.g., Jan 2021)" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={exp.startDate} onChange={(e) => handleExperienceChange(idx, "startDate", (e.target as HTMLInputElement).value)} />
-                      <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
-                        <input type="text" placeholder="End Date (e.g., May 2023)" className="sm:col-span-2 bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm disabled:opacity-50 focus:ring-2 focus:ring-blue-400 outline-none" value={exp.endDate || ""} onChange={(e) => handleExperienceChange(idx, "endDate", (e.target as HTMLInputElement).value)} disabled={!!exp.current} />
-                        <label className="flex items-center gap-2 text-xs select-none text-gray-700 dark:text-gray-300">
+                      <Field label="Job title">
+                        <input type="text" placeholder="e.g. Accounts Intern" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={exp.title} onChange={(e) => handleExperienceChange(idx, "title", (e.target as HTMLInputElement).value)} />
+                      </Field>
+                      <Field label="Company">
+                        <input type="text" placeholder="e.g. a company, shop or college club" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={exp.company} onChange={(e) => handleExperienceChange(idx, "company", (e.target as HTMLInputElement).value)} />
+                      </Field>
+                      <Field label="Start date">
+                        <input type="text" placeholder="e.g. May 2026" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={exp.startDate} onChange={(e) => handleExperienceChange(idx, "startDate", (e.target as HTMLInputElement).value)} />
+                      </Field>
+                      <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <Field label="End date" className="sm:col-span-2">
+                          <input type="text" placeholder="e.g. Jul 2026" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm disabled:opacity-50 focus:ring-2 focus:ring-blue-400 outline-none" value={exp.endDate || ""} onChange={(e) => handleExperienceChange(idx, "endDate", (e.target as HTMLInputElement).value)} disabled={!!exp.current} />
+                        </Field>
+                        <label className="flex items-center gap-2 pb-2 text-xs select-none text-gray-700 dark:text-gray-300">
                           <input type="checkbox" className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked={!!exp.current} onChange={(e) => handleExperienceChange(idx, "current", (e.target as HTMLInputElement).checked)} />
                           <span>Current role</span>
                         </label>
                       </div>
                       <div className="sm:col-span-2 space-y-2">
-                        <textarea placeholder={"2-3 bullet lines (use line breaks). Include quantifiable impact, e.g., 'Increased X by 25%'."} className="w-full bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm min-h-[60px] focus:ring-2 focus:ring-blue-400 outline-none" value={exp.details} onChange={(e) => handleExperienceChange(idx, "details", (e.target as HTMLTextAreaElement).value)} />
+                        <Field label="What you did">
+                          <textarea placeholder={"One point per line, with a number if you have one, e.g. Entered 200 bills a week in Tally"} className="w-full bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm min-h-[60px] focus:ring-2 focus:ring-blue-400 outline-none" value={exp.details} onChange={(e) => handleExperienceChange(idx, "details", (e.target as HTMLTextAreaElement).value)} />
+                        </Field>
                         <AIRewriter
                           text={exp.details}
                           type="experience"
@@ -1071,24 +1175,20 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
               </div>
             </div>
 
-            {/* Education */}
-            <div className="mt-4">
-              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Education</h3>
-              <textarea name="education" placeholder="Education" className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[60px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.education} onChange={handleFieldChange} />
-            </div>
-
             {/* Skills */}
             <div className="mt-2">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200">Skills</h3>
-                <button type="button" onClick={addSkill} className="text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add Skill</button>
+                <button type="button" onClick={addSkill} className="shrink-0 whitespace-nowrap text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add skill</button>
               </div>
               <div className="flex flex-col gap-3">
                 {formData.skills.map((skill, idx) => (
-                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
-                    <input type="text" placeholder="Skill (e.g., React, SQL)" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={skill.name} onChange={(e) => updateSkill(idx, "name", (e.target as HTMLInputElement).value)} />
-                    <div className="sm:col-span-2 flex items-center gap-3">
-                      <input type="range" min={0} max={100} step={5} className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-neutral-700" value={skill.level} onChange={(e) => updateSkill(idx, "level", Number((e.target as HTMLInputElement).value))} />
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <Field label="Skill">
+                      <input type="text" placeholder="e.g. Tally, Excel, Java" className="bg-white/50 dark:bg-black/20 border-gray-300/50 dark:border-neutral-700/50 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none" value={skill.name} onChange={(e) => updateSkill(idx, "name", (e.target as HTMLInputElement).value)} />
+                    </Field>
+                    <div className="sm:col-span-2 flex items-center gap-3 pb-1.5">
+                      <input type="range" aria-label={`How good you are at ${skill.name || "this skill"}`} min={0} max={100} step={5} className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-neutral-700" value={skill.level} onChange={(e) => updateSkill(idx, "level", Number((e.target as HTMLInputElement).value))} />
                       <span className="text-xs w-10 text-right text-gray-600 dark:text-gray-400">{skill.level}%</span>
                       <button type="button" onClick={() => removeSkill(idx)} className="text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-500 font-medium">Remove</button>
                     </div>
@@ -1099,15 +1199,15 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 
             {/* Certifications */}
             <div className="mt-4">
-              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Certifications</h3>
-              <textarea name="certifications" placeholder="Certifications (optional)" className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[40px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.certifications} onChange={handleFieldChange} />
+              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Certifications (optional)</h3>
+              <textarea name="certifications" aria-label="Certifications" placeholder="One per line, e.g. Tally Prime, 2026" className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[40px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.certifications} onChange={handleFieldChange} />
             </div>
 
             {/* Projects */}
             <div className="mt-4">
-              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Projects</h3>
+              <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200 mb-2">Projects (optional)</h3>
               <div className="space-y-2">
-                <textarea name="projects" placeholder="Projects (optional)" className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[40px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.projects} onChange={handleFieldChange} />
+                <textarea name="projects" aria-label="Projects" placeholder="One per line, e.g. GST filing for a mock firm, final-year project, 2026" className="w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-4 py-2 min-h-[40px] focus:ring-2 focus:ring-blue-400 outline-none" value={formData.projects} onChange={handleFieldChange} />
                 <AIRewriter
                   text={formData.projects}
                   type="projects"
@@ -1124,8 +1224,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
               onDeclaration={(declaration) => setFormData((prev) => ({ ...prev, declaration }))}
             />
             <div>
-              <label className="block mb-1 font-medium text-sm text-gray-800 dark:text-gray-200">Profile Picture</label>
-              <input type="file" name="profilePicture" accept="image/*" className="block w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-100/80 file:text-blue-700 hover:file:bg-blue-200/80 dark:file:bg-blue-900/50 dark:file:text-blue-300 dark:hover:file:bg-blue-900/80" onChange={handleFieldChange} />
+              <label htmlFor="profile-picture" className="block mb-1 font-medium text-sm text-gray-800 dark:text-gray-200">Photo (optional, only some templates show it)</label>
+              <input id="profile-picture" type="file" name="profilePicture" accept="image/*" className="block w-full text-sm text-gray-500 dark:text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-100/80 file:text-blue-700 hover:file:bg-blue-200/80 dark:file:bg-blue-900/50 dark:file:text-blue-300 dark:hover:file:bg-blue-900/80" onChange={handleFieldChange} />
             </div>
             <button type="submit" className="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition-transform transform hover:scale-105 shadow-lg">Preview All Templates &amp; Download</button>
           </form>
@@ -1164,7 +1264,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       formData={formData}
       sampleId={sampleId}
       initialTemplate={selectedTemplate}
-      onTemplateChange={setSelectedTemplate}
+      onTemplateChange={chooseTemplate}
       onExport={exportPdf}
       onExportWord={exportWord}
       onEdit={() => setShowPreview(false)}
@@ -1173,29 +1273,9 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
   </div>
 )}
 
-        {!showBuilder && !openingSample && landingContent}
+        {!showBuilder && !opening && landingContent}
 
-        {/* Asking for support comes last, after everything the visitor came for. */}
-        {!showBuilder && !openingSample && (
-          <div className="z-10 w-full max-w-6xl flex flex-col items-start gap-4">
-            <BuyMeCoffee />
-            {showSupport && (
-              <div className="relative max-w-xl p-4 rounded-lg border border-blue-200/60 dark:border-blue-800/50 bg-blue-50/70 dark:bg-blue-900/30 text-sm text-blue-900 dark:text-blue-200 leading-relaxed shadow-sm">
-                <p>
-                  If this saves you time and you can afford it, a small contribution helps keep it <strong>free & privacy‑first</strong> for everyone.
-                </p>
-                <button
-                  type="button"
-                  aria-label="Dismiss support message"
-                  onClick={() => { try { localStorage.setItem('rb_support_dismissed_v1','1'); } catch {}; setShowSupport(false); }}
-                  className="absolute -top-2 -right-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow"
-                >×</button>
-              </div>
-            )}
-          </div>
-        )}
-
-
+        {showBuilder && downloaded && <AfterDownload fileName={downloaded} onClose={() => setDownloaded(null)} />}
       </main>
 
 
@@ -1204,6 +1284,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
           <span className="text-sm">Made with ❤️ by Seva</span>
           <span className="hidden sm:inline">•</span>
           <Link href="/free-resume-builder/" className="text-sm hover:underline">100% free, no paywall</Link>
+          <span className="hidden sm:inline">•</span>
+          <Link href="/about/" className="text-sm hover:underline">About and contact</Link>
           <span className="hidden sm:inline">•</span>
           <Link href="/privacy" className="text-sm hover:underline">Privacy & Transparency</Link>
           <span className="hidden sm:inline">•</span>
@@ -1221,12 +1303,6 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
           <span className="hidden sm:inline">•</span>
           <a href="https://github.com/SevaVerse/creative.resumes" target="_blank" rel="noopener noreferrer" className="text-sm hover:underline">Open source on GitHub</a>
         </div>
-        {!showSupport && (
-          <button
-            onClick={() => { try { localStorage.removeItem('rb_support_dismissed_v1'); } catch {}; setShowSupport(true); }}
-            className="text-[11px] underline decoration-dotted hover:text-blue-600 dark:hover:text-blue-300"
-          >Show support message</button>
-        )}
       </footer>
     </div>
   );

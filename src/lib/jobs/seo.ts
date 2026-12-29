@@ -1,5 +1,6 @@
 import type { JobRow } from "@/types/database";
 import { formatPay, parsePay, stripPay } from "./pay";
+import { jobExcerpt } from "./quality";
 
 // SEO helpers for the /jobs pages: crawlable category landing pages and
 // schema.org JobPosting markup so listings are eligible for Google for Jobs.
@@ -40,8 +41,10 @@ export const THIN_LISTING_COUNT = 5;
 const text = (j: JobRow) => `${j.title} ${j.organization} ${j.location ?? ""} ${j.employment_type ?? ""}`;
 const hasTag = (tag: string) => (j: JobRow) => j.tags.includes(tag);
 const inCity = (re: RegExp) => (j: JobRow) => re.test(j.location ?? "");
+/** Only the start of a description sorts a job: further down, "degree" or "intern" is often about someone else. */
+const opening = (j: Pick<JobRow, "summary">) => jobExcerpt(j.summary) ?? "";
 /** Eligibility is usually stated in the title or summary ("10th pass", "ITI", "any graduate"). */
-const needsQualification = (re: RegExp) => (j: JobRow) => re.test(`${j.title} ${j.summary ?? ""}`);
+const needsQualification = (re: RegExp) => (j: JobRow) => re.test(`${j.title} ${opening(j)}`);
 
 /** City page snippet: "12 fresher jobs in Pune today, at Acme, Globex and more. …" from the page's own listings. */
 const citySnippet = (city: string) => (jobs: JobRow[]): string => {
@@ -87,9 +90,9 @@ export const JOB_CATEGORIES: JobCategory[] = [
     title: "Private Jobs for Freshers — Entry-Level Openings at Companies in India",
     h1: "Private jobs for freshers",
     description:
-      "Entry-level private sector jobs for freshers in India: graduate trainee, associate, junior developer and analyst roles from company career pages. Refreshed daily.",
+      "Entry-level private sector jobs for freshers in India: graduate trainee, associate, junior developer and analyst roles from company career pages and job boards. Refreshed daily.",
     intro:
-      "Entry-level roles at private companies — graduate trainee programmes, associate and junior positions — pulled from public job APIs and company career pages. Senior roles are filtered out so every listing is fresher-friendly.",
+      "Entry-level roles at private companies — graduate trainee programmes, associate and junior positions — pulled from company career pages and job boards. Senior roles are filtered out so every listing is fresher-friendly.",
     keywords: ["private jobs for freshers", "fresher jobs in India", "entry level jobs", "graduate trainee jobs", "jobs for freshers 2026"],
     faq: [
       { q: "What counts as a fresher job?", a: "A role open to candidates with 0–1 years of experience: trainee, intern, apprentice, junior or entry-level positions. Listings that ask for 3+ years or senior titles are excluded." },
@@ -105,7 +108,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     description:
       "Latest internships in India for students and fresh graduates — engineering, data, business and government internships, including remote options. Updated daily.",
     intro:
-      "Internships are the fastest way to get your first line of real experience on a resume. These openings come from company career pages and official programmes and are refreshed daily.",
+      "Internships are the fastest way to get your first line of real experience on a resume. These openings come from company career pages, job boards and official programmes and are refreshed daily.",
     noGovt: {
       description:
         "Latest internships in India for students and fresh graduates: engineering, data and business internships, including remote options. Updated daily.",
@@ -174,7 +177,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     title: "Remote Jobs for Freshers — Work From Home Entry-Level Roles",
     h1: "Remote jobs for freshers",
     description:
-      "Entry-level remote and work-from-home jobs and internships for freshers in India. Verified links to company career pages, updated daily.",
+      "Entry-level remote and work-from-home jobs and internships for freshers in India. Links to company career pages and job boards, updated daily.",
     intro:
       "Work-from-home roles open to freshers, from remote internships to junior positions. Legitimate employers never ask for a fee — be wary of any remote offer that does.",
     keywords: ["remote jobs for freshers", "work from home jobs freshers", "remote internship India", "wfh jobs freshers"],
@@ -330,7 +333,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     label: "Bangalore",
     title: "Fresher Jobs in Bangalore (Bengaluru) — Entry-Level Openings",
     h1: "Fresher jobs in Bangalore",
-    description: "Fresher jobs in Bangalore (Bengaluru): entry-level software, data and operations roles and internships from company career pages, refreshed daily.",
+    description: "Fresher jobs in Bangalore (Bengaluru): entry-level software, data and operations roles and internships from company career pages and job boards, refreshed daily.",
     intro:
       "Bengaluru is India's largest tech hiring hub, and most entry-level openings here are software, data, support and operations roles at product companies, startups and global capability centres around Whitefield, Electronic City and the Outer Ring Road. Every opening below is located in Bengaluru and is pulled from company career pages and job boards each morning; listings that leave the employer's board drop off within a few days.",
     keywords: ["fresher jobs in Bangalore", "jobs in Bengaluru for freshers", "Bangalore internships"],
@@ -346,7 +349,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     label: "Hyderabad",
     title: "Fresher Jobs in Hyderabad — Entry-Level Openings",
     h1: "Fresher jobs in Hyderabad",
-    description: "Fresher jobs in Hyderabad: entry-level IT, data, operations and life sciences roles and internships from company career pages, refreshed daily.",
+    description: "Fresher jobs in Hyderabad: entry-level IT, data, operations and life sciences roles and internships from company career pages and job boards, refreshed daily.",
     intro:
       "Hyderabad's hiring is concentrated in HITEC City, Gachibowli and the Financial District, where many global companies run large engineering and operations centres, and freshers with a science background also find roles in pharma and life sciences around Genome Valley. Every opening below is located in Hyderabad, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
     keywords: ["fresher jobs in Hyderabad", "Hyderabad jobs for freshers", "Hyderabad internships"],
@@ -362,7 +365,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     label: "Pune",
     title: "Fresher Jobs in Pune — Entry-Level Openings",
     h1: "Fresher jobs in Pune",
-    description: "Fresher jobs in Pune: entry-level IT, engineering and manufacturing roles and internships from company career pages, refreshed daily.",
+    description: "Fresher jobs in Pune: entry-level IT, engineering and manufacturing roles and internships from company career pages and job boards, refreshed daily.",
     intro:
       "Pune combines large IT parks in Hinjewadi, Kharadi and Magarpatta with automotive and manufacturing employers around Chakan and Pimpri-Chinchwad, so freshers from both computer science and core engineering branches find openings here. Every opening below is located in Pune, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
     keywords: ["fresher jobs in Pune", "Pune jobs for freshers", "Pune internships"],
@@ -378,7 +381,7 @@ export const JOB_CATEGORIES: JobCategory[] = [
     label: "Chennai",
     title: "Fresher Jobs in Chennai — Entry-Level Openings",
     h1: "Fresher jobs in Chennai",
-    description: "Fresher jobs in Chennai: entry-level software, SaaS, automotive and electronics roles and internships from company career pages, refreshed daily.",
+    description: "Fresher jobs in Chennai: entry-level software, SaaS, automotive and electronics roles and internships from company career pages and job boards, refreshed daily.",
     intro:
       "Chennai's IT corridor along the Old Mahabalipuram Road (OMR) is home to software and SaaS companies, while the automotive and electronics plants around Sriperumbudur and Oragadam hire core engineering freshers. Every opening below is located in Chennai, pulled from company career pages and job boards each morning; closed listings drop off within a few days.",
     keywords: ["fresher jobs in Chennai", "Chennai jobs for freshers", "Chennai internships"],
@@ -618,7 +621,7 @@ export function jobDescription(job: JobRow): string {
     pay ? formatPay(pay).replace(/^Pay:/, "Pay as published by the employer or job board:") : "",
     stripPay(job.summary) ?? "",
     job.last_date ? `Last date to apply: ${job.last_date.slice(0, 10)}.` : "",
-    "Read the full details and apply on the official website.",
+    AGGREGATOR_SOURCES.has(job.source) ? `Read the full details and apply through ${job.source}.` : "Read the full details and apply on the official website.",
   ];
   return parts.filter(Boolean).join(" ");
 }
@@ -767,7 +770,7 @@ const NO_EXPERIENCE_SIGNAL =
 
 /** True when the title, type, tags or summary say the role needs no prior experience. */
 export function saysNoExperience(job: Pick<JobRow, "title" | "employment_type" | "summary" | "tags">): boolean {
-  return NO_EXPERIENCE_SIGNAL.test([job.title, job.employment_type ?? "", job.summary ?? "", ...job.tags].join(" "));
+  return NO_EXPERIENCE_SIGNAL.test([job.title, job.employment_type ?? "", opening(job), ...job.tags].join(" "));
 }
 
 function escapeHtml(s: string): string {

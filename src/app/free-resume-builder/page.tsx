@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JobsFaq from "@/components/jobs/JobsFaq";
+import { BUILDER_HREF } from "@/lib/builderSteps";
 import { breadcrumbJsonLd, faqJsonLd, jsonLd, type FaqItem } from "@/lib/jobs/seo";
 import { SHARE_IMAGE, TEMPLATE_COUNT } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
@@ -65,7 +66,7 @@ export default function FreeResumeBuilderPage() {
             SecureCV doesn&apos;t: build your resume, download the PDF, done. No sign-up, no card, no watermark.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/" className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Build my resume — free →</Link>
+            <Link href={BUILDER_HREF} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Build my resume — free →</Link>
             <Link href="/resume-templates/" className="px-5 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-800 dark:text-gray-200 font-semibold">See all {TEMPLATE_COUNT} templates</Link>
           </div>
         </header>

@@ -1,11 +1,12 @@
 "use client";
 import { DECLARATION_TEXT } from "@/data/editableSamples";
+import Field from "@/components/Field";
 import type { Declaration, PersonalDetail } from "@/types/resume";
 
 const SUGGESTED = ["Languages known", "Date of birth", "Father's or mother's name", "Nationality", "Address"];
 
 const INPUT = "w-full bg-white/50 dark:bg-black/20 border border-gray-300/50 dark:border-neutral-700/50 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-400 outline-none";
-const ADD = "text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80";
+const ADD = "shrink-0 text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80";
 const REMOVE = "text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-500 font-medium";
 
 /** Personal details and a declaration: off until added, because most private employers don't need them. */
@@ -60,8 +61,12 @@ export default function OptionalSections({ details, declaration, onDetails, onDe
         {declaration && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <textarea aria-label="Declaration" maxLength={1000} className={`${INPUT} sm:col-span-2 min-h-[92px]`} value={declaration.text} onChange={(e) => onDeclaration({ ...declaration, text: e.target.value })} />
-            <input type="text" aria-label="Place" placeholder="Place" maxLength={100} className={INPUT} value={declaration.place} onChange={(e) => onDeclaration({ ...declaration, place: e.target.value })} />
-            <input type="text" aria-label="Date" placeholder="Date (or leave blank to write it by hand)" maxLength={40} className={INPUT} value={declaration.date} onChange={(e) => onDeclaration({ ...declaration, date: e.target.value })} />
+            <Field label="Place">
+              <input type="text" placeholder="e.g. Pune" maxLength={100} className={INPUT} value={declaration.place} onChange={(e) => onDeclaration({ ...declaration, place: e.target.value })} />
+            </Field>
+            <Field label="Date">
+              <input type="text" placeholder="Leave blank to write it by hand" maxLength={40} className={INPUT} value={declaration.date} onChange={(e) => onDeclaration({ ...declaration, date: e.target.value })} />
+            </Field>
           </div>
         )}
       </div>

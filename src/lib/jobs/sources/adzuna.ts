@@ -1,6 +1,7 @@
 import { fetchWithTimeout } from "../http";
 import { stripHtml, toIsoDate, truncate } from "../text";
 import { makePay } from "../pay";
+import { cleanDescription } from "../quality";
 import type { RawJob } from "../types";
 
 // Adzuna job search API (free developer key): https://developer.adzuna.com/
@@ -40,13 +41,15 @@ export async function fetchAdzuna(appId: string, appKey: string, maxPerQuery = 5
     const res = await fetchWithTimeout(`https://api.adzuna.com/v1/api/jobs/in/search/1?${params}`);
     const body = (await res.json()) as { results?: AdzunaResult[] };
     for (const r of body.results ?? []) {
+      const description = cleanDescription(stripHtml(r.description));
       jobs.push({
         source: "Adzuna",
         title: stripHtml(r.title),
         organization: r.company?.display_name || "Company not disclosed",
         url: r.redirect_url,
         location: r.location?.display_name ?? null,
-        summary: truncate(stripHtml(r.description), 280),
+        summary: description ? truncate(description, 280) : null,
+        details: description,
         employmentType: [r.contract_time, r.contract_type].filter(Boolean).join(", ").replace(/_/g, " ") || null,
         postedAt: toIsoDate(r.created),
         pay: String(r.salary_is_predicted ?? "1") === "0" ? makePay("INR", r.salary_min, r.salary_max, "year") : null,
