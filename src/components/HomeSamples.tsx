@@ -7,12 +7,11 @@ import { EDITABLE_SAMPLES, samplesForFormat } from "@/data/editableSamples";
 import type { SampleId } from "@/types/resume";
 
 // The homepage lists only fields that have samples in src/data/editableSamples.ts, so every row opens one.
-const GROUPS: { format: string; title: string; guide: string; note?: string }[] = [
-  { format: "bcom-fresher", title: "B.Com freshers", guide: "B.Com guide" },
+const GROUPS: { format: string; title: string; note?: string }[] = [
+  { format: "bcom-fresher", title: "B.Com freshers" },
   {
     format: "government-job",
     title: "Government contract posts",
-    guide: "Government guide",
     note: "Our own samples, not official formats. If the notice gives a form, use that.",
   },
 ];
@@ -38,7 +37,7 @@ export function SamplePicker({ onPick }: Props) {
         <section key={g.format} aria-labelledby={`samples-${g.format}`} className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id={`samples-${g.format}`} className="font-bold text-gray-900 dark:text-white">{g.title}</h2>
-            <Link href={`/resume-format/${g.format}/`} className="shrink-0 text-sm text-blue-700 dark:text-blue-300 hover:underline">{g.guide}</Link>
+            <Link href={`/resume-format/${g.format}/`} className="shrink-0 text-sm text-blue-700 dark:text-blue-300 hover:underline">Guide<span className="sr-only">: {g.title}</span></Link>
           </div>
           <ul className="flex flex-col gap-2">
             {samplesForFormat(g.format).map((s) => (
