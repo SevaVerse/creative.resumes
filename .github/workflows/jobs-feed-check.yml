@@ -9,6 +9,7 @@ on:
       - "src/lib/jobs/**"
       - "src/data/jobs/**"
       - "scripts/jobs-dry-run.mjs"
+      - "scripts/jobs-rules.test.mjs"
       - "scripts/lib/ts-hooks.mjs"
       - ".github/workflows/jobs-feed-check.yml"
   workflow_dispatch:
@@ -25,5 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test the listing rules
+        run: node --test scripts/jobs-rules.test.mjs
       - name: Fetch and filter jobs (no writes)
         run: node scripts/jobs-dry-run.mjs

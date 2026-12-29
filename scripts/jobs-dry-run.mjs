@@ -13,6 +13,8 @@ register("./lib/ts-hooks.mjs", import.meta.url);
 const { buildSources, runSources, toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
 const { getJobsConfig } = await import("../src/lib/jobs/config.ts");
 const { classifySector, isEntryLevel, isIndiaOrRemote, looksSenior } = await import("../src/lib/jobs/classify.ts");
+const { isPlausiblePay, isTestPosting } = await import("../src/lib/jobs/quality.ts");
+const { formatPay } = await import("../src/lib/jobs/pay.ts");
 const { jobPostingJsonLd } = await import("../src/lib/jobs/seo.ts");
 
 const cfg = getJobsConfig();
@@ -32,6 +34,10 @@ const fetched = results.reduce((n, r) => n + r.jobs.length, 0);
 // Postings open to India that are not senior but match no entry-level signal: where to look when tuning the rules.
 const inIndia = results.flatMap((r) => r.jobs).filter((j) => classifySector(j) === "government" || isIndiaOrRemote(j.location));
 const nearMisses = inIndia.filter((j) => !looksSenior(j.title || "") && !isEntryLevel(j, classifySector(j)));
+
+// What the quality rules (src/lib/jobs/quality.ts) take out, listed so that a rule that is too eager shows up.
+const testPosts = results.flatMap((r) => r.jobs).filter(isTestPosting);
+const hiddenPay = inIndia.filter((j) => j.pay && !isPlausiblePay(j.pay) && isEntryLevel(j, classifySector(j)));
 
 const lines = [
   `## Jobs feed dry run`,
@@ -60,6 +66,13 @@ const lines = [
   `### Sample listings`,
   ``,
   ...rows.slice(0, 25).map((r) => `- ${r.title} · ${r.organization} · ${r.location ?? "location not given"} · ${r.posted_at?.slice(0, 10) ?? "no date"}${r.summary?.startsWith("Pay: ") ? ` · ${r.summary.split(". ")[0]}` : ""}`),
+  ``,
+  `### Taken out by the quality rules`,
+  ``,
+  `- Test posts skipped: ${testPosts.length}`,
+  ...testPosts.slice(0, 20).map((j) => `  - ${j.title} · ${j.organization}`),
+  `- Fresher listings kept with their pay hidden: ${hiddenPay.length}`,
+  ...hiddenPay.slice(0, 20).map((j) => `  - ${j.title} · ${j.organization} · ${formatPay(j.pay)}`),
   ``,
   `### JobPosting markup samples`,
   ``,

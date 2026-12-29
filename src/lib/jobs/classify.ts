@@ -69,11 +69,17 @@ const NOT_ENTRY_PHRASES = /\bnot an? (?:entry[\s-]?level|fresher)\b|\bfreshers? 
 const YEARS_OF_EXPERIENCE = /(up\s*to\s+|upto\s+|max(?:imum)?\s+)?(?:(\d{1,2})\s*(?:-|–|to)\s*)?(\d{1,2})\s*\+?\s*(?:years?|yrs?)\.?\s+(?:of\s+)?(?:relevant\s+|professional\s+|work\s+|industry\s+|hands[\s-]on\s+)?(?:experience|exp)\b/gi;
 // "Experience: 2-4 years", "Experience required: 3+ yrs".
 const EXPERIENCE_LABEL = /\bexp(?:erience)?(?:\s+(?:required|needed))?\s*[:\-–]\s*(?:minimum\s+|min\.?\s+)?(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*)?(?:years?|yrs?)\b/gi;
+// "Experience: 2-5 years", and "Experience: 2 5 years" from sources that drop the dash.
+const EXPERIENCE_RANGE = /\bexp(?:erience)?(?:\s+(?:required|needed))?\s*[:\-–]\s*(\d{1,2})\s*(?:-|–|to|\s)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/gi;
 // "minimum 2 years", "at least 3 years" (ages such as "minimum 18 years" are above the cap below).
 const MINIMUM_YEARS = /\b(?:minimum|min\.?|at\s*least|atleast)\s+(?:of\s+)?(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b/gi;
 
 // Up to two years still counts as fresher-friendly ("0-2 years", "minimum 2 years"); three or more does not.
 const isExperiencedMinimum = (years: number) => years >= 3 && years <= 15;
+// A range from two years up to four or more ("2-5 years") is for someone with experience, unless the ad
+// also invites freshers. "0-5 years", "1-3 years" and "2-3 years" stay.
+const isExperiencedRange = (from: string | undefined, to: string, text: string) =>
+  from !== undefined && Number(from) >= 2 && Number(to) >= 4 && Number(to) <= 15 && !/\bfreshers?\b/i.test(text);
 
 /** True when a job's description asks for three or more years of experience or says it is not entry level. */
 export function requiresExperience(text: string): boolean {
@@ -81,10 +87,13 @@ export function requiresExperience(text: string): boolean {
   if (NOT_ENTRY_PHRASES.test(text)) return true;
   for (const m of text.matchAll(YEARS_OF_EXPERIENCE)) {
     if (m[1]) continue; // "up to N years" is a ceiling, not a requirement
-    if (isExperiencedMinimum(Number(m[2] ?? m[3]))) return true;
+    if (isExperiencedMinimum(Number(m[2] ?? m[3])) || isExperiencedRange(m[2], m[3], text)) return true;
   }
   for (const m of text.matchAll(EXPERIENCE_LABEL)) {
     if (isExperiencedMinimum(Number(m[1]))) return true;
+  }
+  for (const m of text.matchAll(EXPERIENCE_RANGE)) {
+    if (isExperiencedRange(m[1], m[2], text)) return true;
   }
   for (const m of text.matchAll(MINIMUM_YEARS)) {
     if (isExperiencedMinimum(Number(m[1]))) return true;

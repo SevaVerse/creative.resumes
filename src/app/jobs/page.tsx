@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { forCards } from "@/lib/jobs/quality";
 import JobsBoard from "@/components/jobs/JobsBoard";
 import JobCategoryNav from "@/components/jobs/JobCategoryNav";
 import JobsFaq from "@/components/jobs/JobsFaq";
@@ -124,7 +125,7 @@ export default async function JobsPage() {
 
         <JobCategoryNav counts={counts} />
 
-        <JobsBoard jobs={jobs} generatedAt={generatedAt} />
+        <JobsBoard jobs={forCards(jobs)} generatedAt={generatedAt} />
 
         <OfficialPortals />
 

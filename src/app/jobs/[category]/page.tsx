@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { forCards } from "@/lib/jobs/quality";
 import JobsBoard from "@/components/jobs/JobsBoard";
 import JobCategoryNav from "@/components/jobs/JobCategoryNav";
 import JobsFaq from "@/components/jobs/JobsFaq";
@@ -130,7 +131,7 @@ export default async function JobCategoryPage({ params }: { params: Promise<Para
 
         <JobCategoryNav current={category.slug} counts={counts} />
 
-        <JobsBoard jobs={jobs} generatedAt={new Date().toISOString()} />
+        <JobsBoard jobs={forCards(jobs)} generatedAt={new Date().toISOString()} />
 
         <RelatedJobs jobs={related} heading={jobs.length === 0 ? "Other fresher jobs open now" : "More fresher jobs open now"} />
 
