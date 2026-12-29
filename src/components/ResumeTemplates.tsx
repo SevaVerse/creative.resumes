@@ -71,17 +71,11 @@ export default function ResumeTemplates({ onSelect }: { onSelect: (id: TemplateI
                 <div className="flex flex-col flex-grow p-4 gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-bold text-gray-900 dark:text-white">{tpl.label}</h3>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold text-white ${tpl.badgeColor}`} title="Carbon score: higher = less ink">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold text-white ${tpl.badgeColor}`} title={`Eco score: higher means less ink. About ${carbonFootprint(tpl).totalG.toFixed(1)} g CO₂e for one printed A4 page.`}>
                       🌱 {carbonScore(tpl)}/10
                     </span>
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-400 flex-grow">{tpl.description}</p>
-                  <p
-                    className="text-xs text-emerald-700 dark:text-emerald-400"
-                    title={`Estimated per printed A4 page: paper ${carbonFootprint(tpl).paperG} g + printer energy ${carbonFootprint(tpl).energyG} g + ink/toner ${carbonFootprint(tpl).inkG} g (~${carbonFootprint(tpl).coveragePct}% coverage). Downloading the PDF is ~0 g.`}
-                  >
-                    🌍 ≈ {carbonFootprint(tpl).totalG.toFixed(1)} g CO₂e per printed page
-                  </p>
                   <div className="flex flex-wrap gap-1.5">
                     {tpl.tags.map((tag) => (
                       <span key={tag} className="px-2 py-0.5 rounded text-[11px] bg-gray-100 dark:bg-neutral-800 text-gray-700 dark:text-gray-300">

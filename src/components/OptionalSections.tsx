@@ -1,5 +1,6 @@
 "use client";
 import { DECLARATION_TEXT } from "@/data/editableSamples";
+import Field from "@/components/Field";
 import type { Declaration, PersonalDetail } from "@/types/resume";
 
 const SUGGESTED = ["Languages known", "Date of birth", "Father's or mother's name", "Nationality", "Address"];
@@ -60,8 +61,12 @@ export default function OptionalSections({ details, declaration, onDetails, onDe
         {declaration && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <textarea aria-label="Declaration" maxLength={1000} className={`${INPUT} sm:col-span-2 min-h-[92px]`} value={declaration.text} onChange={(e) => onDeclaration({ ...declaration, text: e.target.value })} />
-            <input type="text" aria-label="Place" placeholder="Place" maxLength={100} className={INPUT} value={declaration.place} onChange={(e) => onDeclaration({ ...declaration, place: e.target.value })} />
-            <input type="text" aria-label="Date" placeholder="Date (or leave blank to write it by hand)" maxLength={40} className={INPUT} value={declaration.date} onChange={(e) => onDeclaration({ ...declaration, date: e.target.value })} />
+            <Field label="Place">
+              <input type="text" placeholder="e.g. Pune" maxLength={100} className={INPUT} value={declaration.place} onChange={(e) => onDeclaration({ ...declaration, place: e.target.value })} />
+            </Field>
+            <Field label="Date">
+              <input type="text" placeholder="Leave blank to write it by hand" maxLength={40} className={INPUT} value={declaration.date} onChange={(e) => onDeclaration({ ...declaration, date: e.target.value })} />
+            </Field>
           </div>
         )}
       </div>

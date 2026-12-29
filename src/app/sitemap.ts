@@ -89,6 +89,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     {
+      url: `${baseUrl}/about/`,
+      lastModified: new Date("2026-12-29"),
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
       url: `${baseUrl}/privacy/`,
       lastModified: new Date("2026-12-28"),
       changeFrequency: "monthly",

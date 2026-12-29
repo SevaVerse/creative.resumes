@@ -66,6 +66,9 @@ with the fetch-and-filter steps in `src/lib/jobs/pipeline.ts` (no database impor
 1. Fetch all configured sources in parallel; one failing source never fails the run.
 2. Classify sector (government/private) and keep only entry-level roles (`src/lib/jobs/classify.ts`);
    private roles must be in India or remote. Skip postings older than `JOBS_MAX_AGE_DAYS` (30).
+   Test posts and ads that say they are not a vacancy are skipped, and pay that can't be right for a fresher job is
+   left out of the page and the Google markup (`src/lib/jobs/quality.ts`; also applied when stored rows are read, so
+   a new rule works as soon as it ships). `scripts/jobs-rules.test.mjs` holds the examples behind each rule.
 3. Normalize (strip tracking params, decode HTML), dedupe by URL hash and by company + title (employer
    posting preferred over aggregator), upsert, prune stale/expired/too-old rows.
 4. Record stats in `job_runs` and revalidate `/jobs` + `/jobs/feed.xml` (ISR, 1h).

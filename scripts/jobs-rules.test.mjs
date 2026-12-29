@@ -38,6 +38,13 @@ test("real jobs with the same words stay", () => {
   ]) assert.equal(isTestPosting({ title, organization }), false, `${title} · ${organization}`);
 });
 
+test("an ad that says it is not a vacancy is not listed", () => {
+  const summary = "Before you apply: this is not a current vacancy This is an open invitation to join the Versatile Club Talent Network, our candidate database.";
+  assert.equal(store([raw({ summary })]).length, 0);
+  assert.equal(cleanStoredJob(stored({ summary: `Pay: INR 50,000 a year. ${summary}` })), null);
+  assert.equal(store([raw({ summary: "Freshers welcome. This is not a desk job." })]).length, 1);
+});
+
 test("implausible pay is hidden and believable pay stays", () => {
   for (const pay of [
     inr(3_600, 420_000), inr(1_200_000, 3_600_000), inr(20_000, 200_000), inr(820, 300_000), inr(25_000, 35_000), inr(10_000, 100_000), inr(3_600_000), inr(720_000, 1_728_000),

@@ -25,6 +25,7 @@ export function isFunnelStep(value: unknown): value is FunnelStep {
 
 // First path segments a visit can start on. Anything else is stored as "other".
 const SECTIONS = new Set([
+  "about",
   "ats-checker",
   "blog",
   "free-resume-builder",

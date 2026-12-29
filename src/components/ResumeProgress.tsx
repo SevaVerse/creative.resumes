@@ -16,7 +16,8 @@ export function ResumeProgress({ formData }: ResumeProgressProps) {
   // Calculate completion percentage
   const calculateProgress = (): { percentage: number; completed: number; total: number } => {
     let completed = 0
-    const total = 7 // Total number of sections to check
+    // Someone who said they have no experience yet isn't missing a section.
+    const total = formData.experiences.length === 0 ? 6 : 7
 
     // Check each section
     if (formData.name?.trim()) completed++

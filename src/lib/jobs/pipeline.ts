@@ -3,7 +3,7 @@ import { getJobsConfig, type BoardConfig } from "./config";
 import { classifySector, deriveTags, isEntryLevel, isIndiaOrRemote } from "./classify";
 import { isSafeHttpUrl, toIsoDate, truncate, truncateAtWord } from "./text";
 import { withPay } from "./pay";
-import { cleanDescription, DESCRIPTION_MAX, isTestPosting, plausiblePay } from "./quality";
+import { cleanDescription, DESCRIPTION_MAX, isTestPosting, plausiblePay, saysNoVacancy } from "./quality";
 import { cleanPostalCode, cleanStreetAddress } from "./address";
 import { fetchAdzuna } from "./sources/adzuna";
 import { fetchAshbyBoard } from "./sources/ashby";
@@ -120,7 +120,7 @@ export function toEntryLevelRows(raw: RawJob[], { maxAgeDays, now = new Date() }
   const ordered = raw.map((job, i) => ({ job, i })).sort((a, b) => sourceRank(a.job) - sourceRank(b.job) || a.i - b.i);
   for (const { job } of ordered) {
     if (!job.title || !job.url || !isSafeHttpUrl(job.url)) continue;
-    if (isTestPosting(job)) continue;
+    if (isTestPosting(job) || saysNoVacancy(job.details || job.summary)) continue;
     const sector = classifySector(job);
     if (!isEntryLevel(job, sector)) continue;
     if (sector === "private" && !isIndiaOrRemote(job.location)) continue;

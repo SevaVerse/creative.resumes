@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BUILDER_HREF } from "@/lib/builderSteps";
 import AtsChecker from "@/components/AtsChecker";
 import JobsFaq from "@/components/jobs/JobsFaq";
 import { breadcrumbJsonLd, faqJsonLd, jsonLd, type FaqItem } from "@/lib/jobs/seo";
@@ -61,7 +62,7 @@ export default function AtsCheckerPage() {
             missing, and specific fixes — in seconds, with nothing uploaded.
           </p>
           <p className="text-sm">
-            <Link href="/" className="text-blue-700 dark:text-blue-300 underline">Starting from scratch? Build an ATS-friendly resume instead →</Link>
+            <Link href={BUILDER_HREF} className="text-blue-700 dark:text-blue-300 underline">Starting from scratch? Build an ATS-friendly resume instead →</Link>
           </p>
         </header>
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BUILDER_HREF } from "@/lib/builderSteps";
 import { RESUME_FORMATS } from "@/data/resumeFormats";
 import { breadcrumbJsonLd, jsonLd } from "@/lib/jobs/seo";
 import { SHARE_IMAGE } from "@/lib/site";
@@ -47,7 +48,7 @@ export default function ResumeFormatsIndex() {
           ))}
         </ul>
         <p className="text-sm text-gray-600 dark:text-gray-300">
-          Ready to write? <Link href="/" className="text-blue-700 dark:text-blue-300 underline">Open the free builder</Link>, browse{" "}
+          Ready to write? <Link href={BUILDER_HREF} className="text-blue-700 dark:text-blue-300 underline">Open the free builder</Link>, browse{" "}
           <Link href="/resume-templates/" className="text-blue-700 dark:text-blue-300 underline">templates</Link>, or find{" "}
           <Link href="/jobs/" className="text-blue-700 dark:text-blue-300 underline">fresher jobs</Link>.
         </p>

@@ -1,5 +1,6 @@
 import type React from "react";
 import Link from "next/link";
+import { BUILDER_HREF } from "@/lib/builderSteps";
 import { BLOG_POSTS, formatPostDate, getPost } from "@/lib/blog/posts";
 import { SHARE_IMAGE } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
@@ -63,7 +64,7 @@ export default function BlogPostLayout({ slug, children }: { slug: string; child
             Fresher-friendly and ATS-safe templates, AI rewrite and instant PDF export. No ads, no ad trackers.
           </p>
           <Link
-            href="/"
+            href={BUILDER_HREF}
             className="mt-4 inline-block px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors"
           >
             Start building

@@ -88,7 +88,7 @@ export default function Post() {
         <li><strong>Recycle old copies</strong> and refill toner cartridges where you can.</li>
       </ol>
       <p>
-        You can see the estimate on every template card and in the preview tabs of the{" "}
+        You can see the estimate above the preview in the{" "}
         <Link href="/">SecureCV builder</Link>. To weigh design against other factors, read{" "}
         <Link href="/blog/how-to-choose-a-resume-template">how to choose a resume template</Link>.
       </p>

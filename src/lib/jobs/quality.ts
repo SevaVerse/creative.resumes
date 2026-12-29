@@ -28,6 +28,13 @@ export function isTestPosting(job: { title: string; organization: string }): boo
   return isTestName(job.title) || isTestName(job.organization) || /^\W*(?:test|dummy) (?:job )?posting\b/i.test(job.title);
 }
 
+const NOT_A_VACANCY = /\bnot a (?:current|live|real|actual) (?:vacancy|job|opening|position)\b/i;
+
+/** True when the ad itself says there is no job behind it, such as an invitation to join a candidate database. */
+export function saysNoVacancy(description: string | null | undefined): boolean {
+  return NOT_A_VACANCY.test(description ?? "");
+}
+
 const PER_YEAR: Record<PayUnit, number> = { HOUR: 2080, DAY: 260, WEEK: 52, MONTH: 12, YEAR: 1 };
 /** Below this a "yearly" figure is a monthly salary, or a stipend, that the source filed under the wrong period. */
 const MIN_YEARLY_INR = 60_000;
@@ -80,6 +87,7 @@ export function cleanStoredJob(job: JobRow): JobRow | null {
   if (isTestPosting(job)) return null;
   if (!job.summary) return job;
   const text = cleanDescription(stripPay(job.summary));
+  if (saysNoVacancy(text)) return null;
   if (job.sector === "private" && requiresExperience(text ?? "")) return null;
   // Older rows were cut mid-word at a fixed length ("Roles that do not discl…").
   const tidy = text && /\S…$/.test(text) && text.length <= 300 ? text.replace(/\s+\S*…$/, "…") : text;
