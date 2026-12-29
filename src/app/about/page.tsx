@@ -34,8 +34,9 @@ export default function AboutPage() {
         <header className="flex flex-col gap-3">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">About SecureCV</h1>
           <p className="text-lg">
-            SecureCV helps students and freshers in India make a resume and find a first job, without paying and without
-            signing up. It has {TEMPLATE_COUNT} templates, ready-made samples, an ATS checker and a jobs board that is refreshed every day.
+            SecureCV helps students and freshers in India make a resume and find a first job, for free. It has {TEMPLATE_COUNT} templates,
+            ready-made samples, an ATS checker and a jobs board that is refreshed every day. Making and downloading a resume needs no
+            sign-up. Importing one, AI rewrite and saving to an account need a free sign-in.
           </p>
         </header>
         <section className="flex flex-col gap-2">
@@ -50,14 +51,14 @@ export default function AboutPage() {
           <h2 className={H2}>How it stays free</h2>
           <p>
             It runs on low-cost hosting and voluntary donations. There are no ads, and your data isn&apos;t sold.
-            The <Link href="/privacy/" className={A}>privacy page</Link> lists what leaves your browser, and when.
+            The <Link href="/privacy/" className={A}>privacy page</Link> explains how your data is handled.
           </p>
         </section>
         <section className="flex flex-col gap-2">
           <h2 className={H2}>Where the jobs come from</h2>
           <p>
             The <Link href="/jobs/" className={A}>fresher jobs</Link> are collected from company career pages and job boards.
-            Each one links to the original posting and names its source. We leave out pay that looks wrong, but we don&apos;t
+            Each one links to where we found it and names that source. We leave out pay that looks wrong, but we don&apos;t
             verify employers, so check every detail and never pay to apply.
           </p>
         </section>

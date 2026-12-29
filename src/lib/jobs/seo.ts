@@ -621,7 +621,7 @@ export function jobDescription(job: JobRow): string {
     pay ? formatPay(pay).replace(/^Pay:/, "Pay as published by the employer or job board:") : "",
     stripPay(job.summary) ?? "",
     job.last_date ? `Last date to apply: ${job.last_date.slice(0, 10)}.` : "",
-    "Read the full details and apply on the official website.",
+    AGGREGATOR_SOURCES.has(job.source) ? `Read the full details and apply through ${job.source}.` : "Read the full details and apply on the official website.",
   ];
   return parts.filter(Boolean).join(" ");
 }

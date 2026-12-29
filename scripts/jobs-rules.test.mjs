@@ -9,7 +9,7 @@ register("./lib/ts-hooks.mjs", import.meta.url);
 const { cleanDescription, cleanStoredJob, isPlausiblePay, isTestPosting } = await import("../src/lib/jobs/quality.ts");
 const { requiresExperience } = await import("../src/lib/jobs/classify.ts");
 const { toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
-const { jobPostingJsonLd } = await import("../src/lib/jobs/seo.ts");
+const { jobDescription, jobPostingJsonLd } = await import("../src/lib/jobs/seo.ts");
 const { truncateAtWord } = await import("../src/lib/jobs/text.ts");
 
 const NOW = new Date("2026-12-29T02:00:00Z");
@@ -96,4 +96,9 @@ test("descriptions are longer and never cut a word", () => {
   assert.ok(row.summary.length <= 1000);
   assert.ok(details.startsWith(row.summary.replace(/…$/, "")));
   assert.equal(cleanStoredJob(stored({ summary: "Freshers wanted for our Pune off…" })).summary, "Freshers wanted for our Pune…");
+});
+
+test("a listing found on a job board doesn't promise the official website", () => {
+  assert.match(jobDescription(stored({})), /apply through Adzuna\.$/);
+  assert.match(jobDescription(stored({ source: "Lever" })), /apply on the official website\.$/);
 });
