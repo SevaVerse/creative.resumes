@@ -13,7 +13,7 @@ import { RESUME_FORMATS } from "@/data/resumeFormats";
 export const revalidate = 3600;
 
 // Bump when the homepage content actually changes, so crawlers aren't told it changes hourly.
-const HOME_LAST_MODIFIED = new Date("2026-12-28");
+const HOME_LAST_MODIFIED = new Date("2026-12-29");
 
 async function loadJobs(): Promise<{ jobs: JobRow[]; lastRun: Date }> {
   try {
