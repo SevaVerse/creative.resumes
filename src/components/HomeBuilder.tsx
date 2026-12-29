@@ -154,6 +154,7 @@ import { SAMPLE_FRESHER } from "@/components/templates/sampleData";
 import { EDITABLE_SAMPLES } from "@/data/editableSamples";
 import { isUntouchedSample, sampleLeftovers } from "@/lib/sampleDraft";
 import SampleNotice from "@/components/SampleNotice";
+import { SamplePeek, SamplePicker } from "@/components/HomeSamples";
 import OptionalSections from "@/components/OptionalSections";
 import BuyMeCoffee from "../components/BuyMeCoffee";
 import { AIRewriter } from "../components/AIRewriter";
@@ -248,6 +249,11 @@ function hasDraftContent(selectedTemplate: string | null, formData: FormData): b
     formData.personalDetails.some((detail) => detail.value.trim()) ||
     formData.declaration
   );
+}
+
+/** True when opening a sample would not overwrite anything the visitor wrote. */
+function nothingToLose(formData: FormData, sampleId: SampleId | null): boolean {
+  return !hasDraftContent(null, formData) || (sampleId !== null && isUntouchedSample(formData, sampleId));
 }
 
 /** Offers a finished file to the visitor. The address is released later because some phones read it late. */
@@ -408,8 +414,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       };
       const restoredSample = isSampleId(draft.sampleId) ? draft.sampleId : null;
       if (requestedSample) {
-        const nothingToLose = !hasDraftContent(null, restored) || (restoredSample !== null && isUntouchedSample(restored, restoredSample));
-        if (nothingToLose) {
+        if (nothingToLose(restored, restoredSample)) {
           openRequested();
           return;
         }
@@ -433,6 +438,21 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
       openRequested();
     }
   }, [loading, user]);
+
+  // A sample picked on the landing view opens in place. The link loads the page instead while this
+  // browser's draft hasn't been read yet, or when a resume from the account is open: its autosave would
+  // otherwise write the sample over it.
+  const pickSample = (id: SampleId): boolean => {
+    if (!draftRestored.current || currentResumeId) return false;
+    if (nothingToLose(formData, sampleId)) {
+      openSample(id);
+    } else {
+      setPendingSample(id);
+      setShowBuilder(true);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    return true;
+  };
 
   // Keep the draft up to date until it is saved to the account. A resume opened from the account has its
   // own autosave, so it never overwrites a draft that is waiting here.
@@ -738,70 +758,63 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
         {/* Landing page */}
         {openingSample && <p role="status" className="z-10 my-24 text-gray-700 dark:text-gray-300">Opening the sample…</p>}
         {!showBuilder && !openingSample && (
-          <div className="z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-4 w-full max-w-6xl">
-            {/* Left Column: Hero Text */}
-            <div className="text-center md:text-left">
-              <h1 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white !leading-tight">
-                Build a <span className="text-blue-600">Professional</span> Resume <br /> in Minutes
-              </h1>
-              <p className="mt-3 text-base text-gray-600 dark:text-gray-300 max-w-2xl mx-auto md:mx-0">
-                Choose a template, fill in your details, and get a polished, professional resume ready for your next job application. No hidden fees, no data selling.
-              </p>
-              <p className="mt-4 text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto md:mx-0">
-                👉 Start now without signing up. Sign in later to save and sync across devices.
-              </p>
-              <div className="mt-5 flex items-center gap-3 justify-center md:justify-start">
-                <button
-                  type="button"
-                  onClick={startBuilder}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-lg transition-transform hover:scale-105 shadow-lg"
-                >
-                  {hasLocalDraft ? "Continue Building" : "Start Building"}
-                </button>
-                {hasLocalDraft && (
-                  <button
-                    type="button"
-                    onClick={clearLocalDraft}
-                    className="px-4 py-3 rounded-lg border border-gray-300/80 text-gray-700 hover:bg-gray-100 dark:border-neutral-700 dark:text-gray-200 dark:hover:bg-neutral-800 text-sm"
-                  >
-                    Start Fresh
-                  </button>
-                )}
-              </div>
-              {hasLocalDraft && (
-                <p className="mt-3 text-xs text-amber-700 dark:text-amber-300 max-w-2xl mx-auto md:mx-0">
-                  Draft found on this browser{localDraftSavedAt ? ` • last updated ${new Date(localDraftSavedAt).toLocaleString()}` : ""}.
-                </p>
-              )}
-              <Link
-                href="/jobs"
-                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-teal-300/80 bg-teal-50/80 px-4 py-2 text-sm font-medium text-teal-900 hover:bg-teal-100 dark:border-teal-800 dark:bg-teal-900/30 dark:text-teal-100 dark:hover:bg-teal-900/50"
-              >
-                💼 New: Daily entry-level jobs for freshers →
-              </Link>
-              <div className="mt-4 flex items-center gap-4 justify-center md:justify-start">
-                <BuyMeCoffee />
-                <Link href="/privacy" className="text-sm text-gray-600 dark:text-gray-300 hover:underline">Privacy</Link>
-              </div>
-              {showSupport && (
-                <div className="mt-4 relative mx-auto md:mx-0 max-w-xl">
-                  <div className="group p-4 rounded-lg border border-blue-200/60 dark:border-blue-800/50 bg-blue-50/70 dark:bg-blue-900/30 backdrop-blur supports-[backdrop-filter]:bg-blue-50/50 dark:supports-[backdrop-filter]:bg-blue-900/25 text-sm text-blue-900 dark:text-blue-200 leading-relaxed shadow-sm">
-                    <p>
-                      If this saves you time and you can afford it, a small contribution helps keep it <strong>free & privacy‑first</strong> for everyone.
-                    </p>
-                    <button
-                      aria-label="Dismiss support message"
-                      onClick={() => { try { localStorage.setItem('rb_support_dismissed_v1','1'); } catch {}; setShowSupport(false); }}
-                      className="absolute -top-2 -right-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow"
-                    >×</button>
-                  </div>
+          <>
+            <div className="z-10 grid grid-cols-1 lg:grid-cols-5 gap-8 items-start mt-2 md:mt-4 w-full max-w-6xl">
+              <div className="lg:col-span-3 flex flex-col gap-5">
+                <div>
+                  <h1 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white !leading-tight">
+                    Open a resume sample, make it yours, <span className="text-blue-600 dark:text-blue-400">download it free</span>
+                  </h1>
+                  <p className="mt-3 text-base text-gray-700 dark:text-gray-300 max-w-2xl">
+                    It opens filled in, so you only change the details. Word or PDF, no sign-up, no payment.
+                  </p>
                 </div>
-              )}
+                {hasLocalDraft && (
+                  <div data-home-draft className="flex flex-col gap-3 rounded-lg border border-amber-300/80 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-900/20 p-4">
+                    <p className="text-sm text-amber-900 dark:text-amber-200">
+                      You have a resume saved in this browser{localDraftSavedAt ? `, last updated ${new Date(localDraftSavedAt).toLocaleString()}` : ""}.
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <button type="button" onClick={startBuilder} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg">
+                        Continue editing
+                      </button>
+                      <button
+                        type="button"
+                        onClick={clearLocalDraft}
+                        className="px-4 py-2.5 rounded-lg border border-gray-300 text-gray-800 hover:bg-gray-100 dark:border-neutral-700 dark:text-gray-200 dark:hover:bg-neutral-800 text-sm"
+                      >
+                        Start Fresh
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <SamplePicker onPick={pickSample} />
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  {!hasLocalDraft && (
+                    <button
+                      type="button"
+                      onClick={startBuilder}
+                      className="shrink-0 rounded-lg border border-blue-600 dark:border-blue-400 px-5 py-2.5 font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30"
+                    >
+                      Start with a blank resume
+                    </button>
+                  )}
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
+                    Different field? Read the guide for{" "}
+                    <Link href="/resume-format/engineering-fresher/" className="text-blue-700 dark:text-blue-300 underline">B.Tech</Link>,{" "}
+                    <Link href="/resume-format/internship/" className="text-blue-700 dark:text-blue-300 underline">internships</Link> or{" "}
+                    <Link href="/resume-format/biodata/" className="text-blue-700 dark:text-blue-300 underline">biodata</Link>.
+                  </p>
+                </div>
+              </div>
+              <div className="lg:col-span-2">
+                <SamplePeek />
+              </div>
             </div>
 
-            {/* Right Column: Features */}
-            <div className="p-6 rounded-xl border border-gray-200/80 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/50 backdrop-blur-sm">
-              <div className="flex flex-col gap-5">
+            <section aria-labelledby="what-you-get" className="z-10 w-full max-w-6xl p-6 rounded-xl border border-gray-200/80 dark:border-neutral-800 bg-white/50 dark:bg-neutral-900/50 backdrop-blur-sm">
+              <h2 id="what-you-get" className="text-xl font-bold text-gray-900 dark:text-white">What you get</h2>
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {FEATURES.slice(0, 6).map((f) => (
                   <div key={f.id} className="flex items-start gap-4">
                     <div className="text-2xl mt-1">{f.icon ?? "✔️"}</div>
@@ -812,8 +825,8 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
+            </section>
+          </>
         )}
 
         {/* Template selection */}
@@ -1161,6 +1174,26 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 )}
 
         {!showBuilder && !openingSample && landingContent}
+
+        {/* Asking for support comes last, after everything the visitor came for. */}
+        {!showBuilder && !openingSample && (
+          <div className="z-10 w-full max-w-6xl flex flex-col items-start gap-4">
+            <BuyMeCoffee />
+            {showSupport && (
+              <div className="relative max-w-xl p-4 rounded-lg border border-blue-200/60 dark:border-blue-800/50 bg-blue-50/70 dark:bg-blue-900/30 text-sm text-blue-900 dark:text-blue-200 leading-relaxed shadow-sm">
+                <p>
+                  If this saves you time and you can afford it, a small contribution helps keep it <strong>free & privacy‑first</strong> for everyone.
+                </p>
+                <button
+                  type="button"
+                  aria-label="Dismiss support message"
+                  onClick={() => { try { localStorage.setItem('rb_support_dismissed_v1','1'); } catch {}; setShowSupport(false); }}
+                  className="absolute -top-2 -right-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs shadow"
+                >×</button>
+              </div>
+            )}
+          </div>
+        )}
 
 
       </main>
