@@ -5,7 +5,7 @@ import { TAG_LABELS, TEMPLATE_LIST, carbonScore } from "@/components/templates/r
 import { SAMPLE_EXPERIENCED, SAMPLE_FRESHER } from "@/components/templates/sampleData";
 import { breadcrumbJsonLd, jsonLd } from "@/lib/jobs/seo";
 import { TEMPLATE_CONTENT } from "@/data/templateContent";
-import { TEMPLATE_COUNT } from "@/lib/site";
+import { SHARE_IMAGE, TEMPLATE_COUNT } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 const title = `${TEMPLATE_COUNT} Free Resume Templates — ATS-Friendly, Fresher & Creative (PDF)`;
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/resume-templates/" },
-  openGraph: { title, description, url: "/resume-templates/", type: "website" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, url: "/resume-templates/", type: "website", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
 };
 
 export default function ResumeTemplatesIndex() {

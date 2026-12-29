@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RESUME_FORMATS } from "@/data/resumeFormats";
 import { breadcrumbJsonLd, jsonLd } from "@/lib/jobs/seo";
+import { SHARE_IMAGE } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 const title = "Resume Formats for Indian Job Seekers — Freshers, Engineering, B.Com, Govt Jobs";
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/resume-format/" },
-  openGraph: { title, description, url: "/resume-format/", type: "website" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, url: "/resume-format/", type: "website", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
 };
 
 export default function ResumeFormatsIndex() {

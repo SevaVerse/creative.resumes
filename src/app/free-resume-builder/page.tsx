@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import JobsFaq from "@/components/jobs/JobsFaq";
 import { breadcrumbJsonLd, faqJsonLd, jsonLd, type FaqItem } from "@/lib/jobs/seo";
-import { TEMPLATE_COUNT } from "@/lib/site";
+import { SHARE_IMAGE, TEMPLATE_COUNT } from "@/lib/site";
 import { getBaseUrl } from "@/utils/baseUrl";
 
 const title = "Free Resume Builder With No Paywall — Download Your PDF Free";
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/free-resume-builder/" },
-  openGraph: { title, description, url: "/free-resume-builder/", type: "website" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, url: "/free-resume-builder/", type: "website", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
 };
 
 // Comparison against common freemium patterns, not named products.
