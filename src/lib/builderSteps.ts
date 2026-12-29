@@ -15,7 +15,10 @@ export function stepFromSearch(search: string): BuilderStep | null {
 /** The address for a step. Links that opened the builder (?template=, ?sample=) have done their job by then. */
 export function urlForStep(href: string, step: BuilderStep | null): string {
   const url = new URL(href);
-  for (const used of ["template", "sample", "step"]) url.searchParams.delete(used);
-  if (step) url.searchParams.set("step", step);
+  for (const used of ["template", "sample"]) if (url.searchParams.has(used)) url.searchParams.delete(used);
+  if (stepFromSearch(url.search) !== step) {
+    url.searchParams.delete("step");
+    if (step) url.searchParams.set("step", step);
+  }
   return url.toString();
 }

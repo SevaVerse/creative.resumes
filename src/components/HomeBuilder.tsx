@@ -390,12 +390,6 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 
     const requestedStep = stepFromSearch(window.location.search);
     const requestedSample = deepLinkSample.current;
-    if (requestedSample) {
-      // Drop ?sample= from the address, so a reload brings back the edited copy and not this question.
-      const url = new URL(window.location.href);
-      url.searchParams.delete("sample");
-      window.history.replaceState(null, "", url);
-    }
     /** Opens what the link asked for. Only for when there is nothing of the visitor's own to lose. */
     const openRequested = () => {
       if (requestedSample) openSample(requestedSample);
@@ -468,14 +462,17 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
 
   const step: BuilderStep | null = !showBuilder ? null : pendingSample ? "edit" : !selectedTemplate ? "templates" : showPreview ? "preview" : "edit";
 
-  // Screen → address. The first one only corrects the address the visit started on; after that, each new
-  // screen is a step that Back returns from.
+  // Screen → address. The first one only corrects the address the visit started on, and drops ?sample= and
+  // ?template= from it so that a reload brings back the edited copy. After that, each new screen is a step
+  // that Back returns from. Write the address here only: a second write in the same moment would reach
+  // followAddress as if the visitor had pressed Back.
   const addressed = useRef(false);
   useEffect(() => {
     if (!ready) return;
     const method = addressed.current ? "pushState" : "replaceState";
     addressed.current = true;
-    if (stepFromSearch(window.location.search) !== step) window.history[method](null, "", urlForStep(window.location.href, step));
+    const url = urlForStep(window.location.href, step);
+    if (url !== window.location.href) window.history[method](null, "", url);
   }, [ready, step]);
 
   // Address → screen, for Back, Forward and links. Nothing to do when the change came from the effect above.
@@ -1121,7 +1118,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200">Work experience and internships</h3>
-                <button type="button" onClick={addExperience} className="text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add job</button>
+                <button type="button" onClick={addExperience} className="shrink-0 whitespace-nowrap text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add job</button>
               </div>
               {formData.experiences.length === 0 ? (
                 <p data-no-experience className="rounded-lg border border-gray-200 dark:border-neutral-800 px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
@@ -1182,7 +1179,7 @@ export default function HomeBuilder({ landingContent }: { landingContent?: React
             <div className="mt-2">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold text-lg text-gray-800 dark:text-gray-200">Skills</h3>
-                <button type="button" onClick={addSkill} className="text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add skill</button>
+                <button type="button" onClick={addSkill} className="shrink-0 whitespace-nowrap text-sm px-3 py-1.5 rounded-md bg-blue-100/80 text-blue-700 hover:bg-blue-200/80 border border-blue-200/80 dark:bg-blue-900/50 dark:text-blue-300 dark:hover:bg-blue-900/80 dark:border-blue-800/80">Add skill</button>
               </div>
               <div className="flex flex-col gap-3">
                 {formData.skills.map((skill, idx) => (
