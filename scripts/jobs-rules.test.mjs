@@ -9,7 +9,7 @@ register("./lib/ts-hooks.mjs", import.meta.url);
 const { cleanDescription, cleanStoredJob, isPlausiblePay, isTestPosting } = await import("../src/lib/jobs/quality.ts");
 const { requiresExperience } = await import("../src/lib/jobs/classify.ts");
 const { toEntryLevelRows } = await import("../src/lib/jobs/pipeline.ts");
-const { jobDescription, jobPostingJsonLd } = await import("../src/lib/jobs/seo.ts");
+const { jobAddresses, jobDescription, jobPostingJsonLd } = await import("../src/lib/jobs/seo.ts");
 const { truncateAtWord } = await import("../src/lib/jobs/text.ts");
 
 const NOW = new Date("2026-12-29T02:00:00Z");
@@ -101,4 +101,35 @@ test("descriptions are longer and never cut a word", () => {
 test("a listing found on a job board doesn't promise the official website", () => {
   assert.match(jobDescription(stored({})), /apply through Adzuna\.$/);
   assert.match(jobDescription(stored({ source: "Lever" })), /apply on the official website\.$/);
+});
+
+// Search Console, Jan 2 2027: "monthsOfExperience must be positive", and states filed as cities.
+const markup = (over) => jobPostingJsonLd(stored(over), "https://example.com", { maxAgeDays: 30 });
+
+test("no experience needed is marked as Google asks, never as 0 months", () => {
+  assert.equal(markup({ title: "Graduate Trainee" }).experienceRequirements, "no requirements");
+  assert.equal(markup({ summary: "Open to freshers." }).experienceRequirements, "no requirements");
+  assert.equal("experienceRequirements" in markup({ title: "Sales Executive", summary: "1-3 years in sales." }), false);
+  assert.doesNotMatch(JSON.stringify(markup({ title: "Graduate Trainee" })), /monthsOfExperience/);
+});
+
+test("a location that names only a state goes in addressRegion, with no city", () => {
+  const place = (location) => jobAddresses(location).map(({ addressLocality, addressRegion }) => [addressLocality, addressRegion]);
+  assert.deepEqual(place("Maharashtra, India"), [[undefined, "Maharashtra"]]);
+  assert.deepEqual(place("Haryana, India"), [[undefined, "Haryana"]]);
+  assert.deepEqual(place("Goa, India"), [[undefined, "Goa"]]);
+  assert.deepEqual(place("Jammu and Kashmir, India"), [[undefined, "Jammu and Kashmir"]]);
+  assert.deepEqual(place("Karnataka; Tamil Nadu"), [[undefined, "Karnataka"], [undefined, "Tamil Nadu"]]);
+  // Cities keep their state, territories that are also cities stay cities, and a state isn't repeated.
+  assert.deepEqual(place("Pune, Maharashtra, India"), [["Pune", "Maharashtra"]]);
+  assert.deepEqual(place("Panaji, Goa"), [["Panaji", "Goa"]]);
+  assert.deepEqual(place("Srinagar, Jammu & Kashmir"), [["Srinagar", "Jammu and Kashmir"]]);
+  assert.deepEqual(place("Delhi, India"), [["New Delhi", "Delhi"]]);
+  assert.deepEqual(place("Chandigarh"), [["Chandigarh", "Chandigarh"]]);
+  assert.deepEqual(place("Pune / Maharashtra"), [["Pune", "Maharashtra"]]);
+  assert.deepEqual(place("Nanded, Maharashtra"), [["Nanded", "Maharashtra"]]);
+  // Only "India": nothing is guessed, so the country alone stays.
+  assert.deepEqual(place("India"), []);
+  assert.deepEqual(markup({ location: "India" }).jobLocation, [{ "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "IN" } }]);
+  assert.deepEqual(markup({ location: "Haryana, India" }).jobLocation[0].address, { "@type": "PostalAddress", addressRegion: "Haryana", addressCountry: "IN" });
 });

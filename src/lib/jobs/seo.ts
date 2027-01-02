@@ -664,8 +664,49 @@ const CITY_REGIONS: [RegExp, string, string][] = [
   [/\branchi\b/i, "Ranchi", "Jharkhand"],
   [/\bdehradun\b/i, "Dehradun", "Uttarakhand"],
   [/\bmohali\b/i, "Mohali", "Punjab"],
-  [/\bgoa\b/i, "Goa", "Goa"],
+  [/\b(puducherry|pondicherry)\b/i, "Puducherry", "Puducherry"],
 ];
+
+// States and union territories, for locations that name only a state ("Maharashtra, India"). Those go in
+// addressRegion with no addressLocality, since no city is named. Places that are a city as well as a
+// territory (Delhi, Chandigarh, Puducherry) are matched as cities above first. Goa is a state, not a city.
+const STATES: [RegExp, string][] = [
+  [/^andhra pradesh$/i, "Andhra Pradesh"],
+  [/^arunachal pradesh$/i, "Arunachal Pradesh"],
+  [/^assam$/i, "Assam"],
+  [/^bihar$/i, "Bihar"],
+  [/^chhattisgarh$/i, "Chhattisgarh"],
+  [/^goa$/i, "Goa"],
+  [/^gujarat$/i, "Gujarat"],
+  [/^haryana$/i, "Haryana"],
+  [/^himachal pradesh$/i, "Himachal Pradesh"],
+  [/^jharkhand$/i, "Jharkhand"],
+  [/^karnataka$/i, "Karnataka"],
+  [/^kerala$/i, "Kerala"],
+  [/^madhya pradesh$/i, "Madhya Pradesh"],
+  [/^maharashtra$/i, "Maharashtra"],
+  [/^manipur$/i, "Manipur"],
+  [/^meghalaya$/i, "Meghalaya"],
+  [/^mizoram$/i, "Mizoram"],
+  [/^nagaland$/i, "Nagaland"],
+  [/^(odisha|orissa)$/i, "Odisha"],
+  [/^punjab$/i, "Punjab"],
+  [/^rajasthan$/i, "Rajasthan"],
+  [/^sikkim$/i, "Sikkim"],
+  [/^tamil ?nadu$/i, "Tamil Nadu"],
+  [/^telangana$/i, "Telangana"],
+  [/^tripura$/i, "Tripura"],
+  [/^uttar pradesh$/i, "Uttar Pradesh"],
+  [/^(uttarakhand|uttaranchal)$/i, "Uttarakhand"],
+  [/^west bengal$/i, "West Bengal"],
+  [/^andaman (?:and|&) nicobar(?: islands)?$/i, "Andaman and Nicobar Islands"],
+  [/^dadra (?:and|&) nagar haveli(?: (?:and|&) daman (?:and|&) diu)?$/i, "Dadra and Nagar Haveli and Daman and Diu"],
+  [/^jammu (?:and|&) kashmir$/i, "Jammu and Kashmir"],
+  [/^ladakh$/i, "Ladakh"],
+  [/^lakshadweep$/i, "Lakshadweep"],
+];
+
+const stateNamed = (text: string) => STATES.find(([re]) => re.test(text.trim()))?.[1];
 
 type PostalAddress = {
   streetAddress?: string;
@@ -677,11 +718,15 @@ type PostalAddress = {
 
 /**
  * Postal addresses for a listing's location text ("Bengaluru, Karnataka, India", "Pune / Hyderabad").
- * Remote parts are left to jobLocationType; unknown text is kept as the locality, as before.
+ * Remote parts are left to jobLocationType; a state alone becomes the region; other unknown text is kept
+ * as the locality, as before.
  */
 export function jobAddresses(location: string | null): PostalAddress[] {
   const parts = (location ?? "")
+    // Keep state names that contain "and" in one piece ("Jammu and Kashmir").
+    .replace(/\b(jammu|andaman|dadra|nagar haveli|daman)\s+(?:and|&)\s+/gi, "$1_AND_")
     .split(/\s*(?:[;/|•]|\bor\b|\band\b|&)\s*/i)
+    .map((p) => p.replace(/_AND_/g, " and "))
     .map((p) =>
       p
         .replace(/\([^)]*\)/g, " ")
@@ -695,14 +740,23 @@ export function jobAddresses(location: string | null): PostalAddress[] {
   for (const part of parts) {
     const known = CITY_REGIONS.find(([re]) => re.test(part));
     const [first, second] = part.split(",").map((x) => x.trim());
+    const stateOnly = known ? undefined : stateNamed(first);
+    if (stateOnly) {
+      if (seen.has(`state:${stateOnly.toLowerCase()}`)) continue;
+      seen.add(`state:${stateOnly.toLowerCase()}`);
+      out.push({ addressRegion: stateOnly, addressCountry: "IN" });
+      if (out.length === 5) break;
+      continue;
+    }
     const locality = known ? known[1] : first;
-    const region = known ? known[2] : second && !/^india$/i.test(second) ? second : undefined;
+    const region = known ? known[2] : second && !/^india$/i.test(second) ? (stateNamed(second) ?? second) : undefined;
     if (!locality || /^india$/i.test(locality) || seen.has(locality.toLowerCase())) continue;
     seen.add(locality.toLowerCase());
     out.push({ addressLocality: locality, ...(region ? { addressRegion: region } : {}), addressCountry: "IN" });
     if (out.length === 5) break;
   }
-  return out;
+  // "Pune / Maharashtra" names the state twice: the city's entry already carries it.
+  return out.filter((a) => a.addressLocality || !out.some((b) => b.addressLocality && b.addressRegion === a.addressRegion));
 }
 
 /** schema.org JobPosting for Google for Jobs. Only used on the job's own detail page. */
@@ -747,10 +801,9 @@ export function jobPostingJsonLd(job: JobRow, baseUrl: string, options: { maxAge
         }
       : {}),
     // Only claim "no experience needed" when the listing itself says so. Some kept roles ask for up to
-    // two years, which Google would otherwise show under no-experience searches.
-    ...(saysNoExperience(job)
-      ? { experienceRequirements: { "@type": "OccupationalExperienceRequirements", monthsOfExperience: 0 } }
-      : {}),
+    // two years, which Google would otherwise show under no-experience searches. Google's job posting
+    // guide asks for the text value "no requirements" here; monthsOfExperience must be positive.
+    ...(saysNoExperience(job) ? { experienceRequirements: "no requirements" } : {}),
     ...(isRemote
       ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } }
       : {}),
