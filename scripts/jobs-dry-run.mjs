@@ -15,7 +15,7 @@ const { getJobsConfig } = await import("../src/lib/jobs/config.ts");
 const { classifySector, isEntryLevel, isIndiaOrRemote, looksSenior } = await import("../src/lib/jobs/classify.ts");
 const { isPlausiblePay, isTestPosting } = await import("../src/lib/jobs/quality.ts");
 const { formatPay } = await import("../src/lib/jobs/pay.ts");
-const { jobPostingJsonLd } = await import("../src/lib/jobs/seo.ts");
+const { jobAddresses, jobPostingJsonLd, saysNoExperience } = await import("../src/lib/jobs/seo.ts");
 
 const cfg = getJobsConfig();
 const sources = buildSources();
@@ -39,6 +39,7 @@ const nearMisses = inIndia.filter((j) => !looksSenior(j.title || "") && !isEntry
 const testPosts = results.flatMap((r) => r.jobs).filter(isTestPosting);
 const hiddenPay = inIndia.filter((j) => j.pay && !isPlausiblePay(j.pay, j.source) && isEntryLevel(j, classifySector(j)));
 
+const stateOnly = rows.filter((r) => jobAddresses(r.location).some((a) => !a.addressLocality));
 const lines = [
   `## Jobs feed dry run`,
   ``,
@@ -51,6 +52,9 @@ const lines = [
     `${rows.filter((r) => r.postal_code).length} of the listings that would be stored (of all fetched postings: street ` +
     `${results.flatMap((r) => r.jobs).filter((j) => j.streetAddress).length}, PIN ${results.flatMap((r) => r.jobs).filter((j) => j.postalCode).length}); ` +
     `remote: ${rows.filter((r) => /\bremote\b|work from home|\bwfh\b/i.test(`${r.location ?? ""} ${r.title}`)).length}`,
+  `- Markup: ${rows.filter((r) => saysNoExperience(r)).length} listings marked "no experience needed"; ` +
+    `${stateOnly.length} name only a state, marked as a region with no city` +
+    (stateOnly.length ? ` (${[...new Set(stateOnly.map((r) => r.location))].slice(0, 8).join("; ")})` : ""),
   `- Rules: max age ${cfg.maxAgeDays} days, removed ${cfg.retentionDays} days after leaving their source`,
   ``,
   `| Source | Fetched | Kept | Error |`,
@@ -76,12 +80,13 @@ const lines = [
   ``,
   `### JobPosting markup samples`,
   ``,
-  `The schema.org markup a job page would carry for a listing with an office address, one with pay and a remote one (when any would be stored).`,
+  `The schema.org markup a job page would carry for a listing with an office address, one with pay, a remote one and one that names only a state (when any would be stored).`,
   ``,
   ...[
     rows.find((r) => r.postal_code || r.street_address),
     rows.find((r) => r.summary?.startsWith("Pay: ")),
     rows.find((r) => /\bremote\b/i.test(r.location ?? "")),
+    stateOnly[0],
   ]
     .filter((r, i, all) => r && all.indexOf(r) === i)
     .flatMap((r) => {
